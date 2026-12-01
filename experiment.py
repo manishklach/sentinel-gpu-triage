@@ -124,9 +124,10 @@ def run(args, packet, save):
     with (Path(tempfile.gettempdir()) / f"sentinel-{device}.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         original = float(reading(device, "power.limit"))
-        minimum = float(reading(device, "power.min_limit"))
-        if not minimum <= args.cap_watts < original:
-            raise ValueError(f"Choose a cap from {minimum} W up to but below {original} W")
+        if args.cap_watts is not None:
+            minimum = float(reading(device, "power.min_limit"))
+            if not minimum <= args.cap_watts < original:
+                raise ValueError(f"Choose a cap from {minimum} W up to but below {original} W")
         sample(device)
         packet.update(original_limit_w=original, requested_limit_w=args.cap_watts)
         cuda = native.library("cuda")
@@ -144,6 +145,9 @@ def run(args, packet, save):
 
         try:
             phase("baseline")
+            if args.control:
+                packet.update(status="complete", kind="unchanged-limit control")
+                return
             with temporary_cap(device, args.cap_watts, original, packet, save):
                 phase("capped")
             phase("restored")
@@ -156,11 +160,14 @@ def run(args, packet, save):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--device", default="0")
-    parser.add_argument("--cap-watts", type=float, required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--cap-watts", type=float)
+    mode.add_argument("--control", action="store_true", help="Measure a warmed baseline at the existing limit")
     parser.add_argument("--seconds", type=int, default=20)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    if args.seconds < 5 or not math.isfinite(args.cap_watts) or args.cap_watts <= 0:
+    if args.seconds < 5 or (args.cap_watts is not None and
+                            (not math.isfinite(args.cap_watts) or args.cap_watts <= 0)):
         parser.error("Use at least 5 seconds per phase and a positive finite cap")
     with args.output.open("x") as file:
         file.write("{}\n")

@@ -16,9 +16,9 @@ lines = [
 controls = []
 for path in sorted(root.glob("*.json")):
     r = json.loads(path.read_text())
-    phase = r.get("phase", {})
+    phase = r.get("phase") or r.get("phases", {}).get("baseline", {})
     speed = phase.get("throughput")
-    if speed is not None:
+    if speed is not None and r.get("kind") == "unchanged-limit control":
         controls.append(speed)
     outcome = r.get("error") or r.get("diagnosis", {}).get("finding") or "Control completed"
     value = f"{speed:.2f}" if speed is not None else "—"

@@ -38,6 +38,8 @@ The output path must be new. Keep it on persistent storage or export it before r
 
 ## Read the incident
 
+For a read-only workload control, run `python3 experiment.py --device 0 --control --seconds 30 --output control-001.json`. This captures the integer check and one warmed throughput interval without writing a power limit. Compare repeated controls on the same device to estimate natural variability.
+
 Start with `status`, `error`, and `restoration`, then inspect `canary.status` and `diagnosis`. Compare each phase's throughput, enforced limit, mean clock and throttled fraction. If recovery fails, investigate workload variability or other constraints before attributing the slowdown. A correctness mismatch warrants an independent retest and preservation of both answer arrays.
 
 If a run is forcibly killed while restoration is pending, compare the current limit against `original_limit_w` and restore it on the recorded GPU UUID using `nvidia-smi -i GPU-... -pl ORIGINAL_WATTS`. A denied cap write, unavailable counter, or driver error produces an incomplete experiment. Keep the packet for debugging.
