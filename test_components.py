@@ -1,0 +1,40 @@
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from components import collect, hardware_snapshot, parse_disk, parse_net, parse_stat, sampling
+
+
+class ComponentTests(unittest.TestCase):
+    def test_counter_layouts(self):
+        cpu = parse_stat("cpu 1 2 3 4 5 6 7 8 9 10\nprocs_blocked 0")
+        self.assertEqual(cpu["cpu"]["iowait"], 5)
+        self.assertEqual(cpu["procs_blocked"], 0)
+        row = "  eth0: " + " ".join(map(str, range(16)))
+        self.assertEqual(parse_net("head\nhead\n" + row)["eth0"]["tx_bytes"], 8)
+        disk = parse_disk("8 0 sda " + " ".join(map(str, range(11))))["sda"]
+        self.assertEqual(disk["in_flight"], 8)
+        self.assertNotIn("discards", disk)
+
+    def test_missing_sources_and_sensor_zero(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.assertEqual(collect(proc=root)["net"]["status"], "unavailable")
+            p = root / "devices/system/edac/mc/mc0/ce_count"
+            p.parent.mkdir(parents=True)
+            p.write_text("0\n")
+            snap = hardware_snapshot(root)
+            self.assertEqual(snap["rdma"]["status"], "no visible fields")
+            self.assertEqual(snap["edac_memory"]["fields"][str(p.relative_to(root))]["values"], "0")
+
+    def test_timeline_written_on_workload_failure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            meta = {}
+            with self.assertRaises(RuntimeError):
+                with sampling(Path(tmp), meta):
+                    raise RuntimeError("workload failed")
+            rows = [json.loads(line) for line in (Path(tmp) / meta["file"]).read_text().splitlines()]
+            self.assertEqual(len(rows), meta["samples"])
+            self.assertGreaterEqual(len(rows), 1)
+            self.assertIn("utc", rows[0])

@@ -12,6 +12,7 @@ import time
 from datetime import datetime, timezone, timedelta
 import bindings as native
 from machine_logs import snapshot
+from components import sampling
 
 from sentinel import FIELDS, canary, replay, query
 
@@ -232,7 +233,12 @@ def main():
     try:
         capture("before", start - timedelta(minutes=5))
         save()
-        run(args, packet, save)
+        if "error" in packet["machine_logs"]["before"]:
+            run(args, packet, save)
+        else:
+            packet["components"] = {}
+            with sampling(log_dir, packet["components"]):
+                run(args, packet, save)
     except (Exception, KeyboardInterrupt) as exc:
         packet["error"] = str(exc) or type(exc).__name__
     save()

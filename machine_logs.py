@@ -5,6 +5,7 @@ import json
 import os
 import re
 import subprocess
+from components import hardware_snapshot
 
 
 EVENT = re.compile(r"NVRM|\bXid\b|nvidia|NVLink|NVSwitch|\bSXid\b|\bAER\b|PCIe Bus Error|\bEDAC\b|\bMCE\b|oom-kill|out of memory", re.I)
@@ -50,5 +51,9 @@ def snapshot(directory, stage, device, since):
         item.update(status="captured" if data else "empty", file=path.name,
                     truncated=len(content) > len(data), bytes=len(data),
                     sha256=hashlib.sha256(data).hexdigest())
+    hardware = directory / f"{stage}-hardware.json"
+    hardware.write_text(json.dumps(hardware_snapshot(), indent=2), encoding="utf-8")
+    manifest["hardware"] = {"status": "captured", "file": hardware.name,
+                            "sha256": hashlib.sha256(hardware.read_bytes()).hexdigest()}
     (directory / f"{stage}-manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     return {name: item["status"] for name, item in manifest.items()}

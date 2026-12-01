@@ -16,6 +16,8 @@ Twenty completed software-paced trials tested whether a deliberately slowed work
 
 ## Implementation
 
+The [component metric catalog](docs/component-metrics.md) describes the CPU, memory, disk, network, container and hardware-sensor evidence collected alongside GPU measurements. Raw host telemetry stays with the local machine-log bundle.
+
 The C libraries in [native](native/) query NVML, change power limits, validate telemetry intervals, calculate phase summaries, apply the diagnostic rule, and drive cuBLAS through its C API. A CUDA C kernel calculates the known answers on the device. Python handles argument parsing, phase scheduling, restoration, and JSON persistence through standard-library ctypes bindings.
 
 ## Build and try the CPU replay
