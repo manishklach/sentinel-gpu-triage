@@ -120,6 +120,12 @@ python3 experiment.py --device 0 --cap-watts 50 --seconds 20 --output incident-0
 
 The output path must be new. Keep it on persistent storage or export it before releasing the pod. A complete run exits zero even if the diagnosis is inconclusive. An incomplete experiment exits nonzero and records the error and available evidence. A standalone canary exits nonzero for a mismatch or an unavailable test. Replay a completed packet with `python3 sentinel.py report incident-001.json`.
 
+### GPU and NVLink telemetry on Runpod
+
+Each phase sample includes a `gpu_sensors` object with board power draw (W), GPU temperature (°C), memory clock (MHz) and PCIe transmit/receive throughput (NVML KB/s). Each field records its own availability. These optional readings sit alongside the existing SM clock, power-limit and throttling measurements.
+
+Before and after each experiment, the selected GPU is queried for NVLink state, peer mapping, link data rate, payload and wire traffic (TX/RX KiB), aggregate errors and per-lane errors where supported. Look in the machine-log manifests for command arguments, timestamps, status and checksums. For a traffic rate, subtract successive counters for the same link and direction and divide by elapsed seconds. Discard intervals with a reset or a missing reading. The link data-rate query describes capacity. A single-GPU GEMM can leave peer links idle. Driver output can report unsupported fields even when a log was captured. [NVIDIA NVLink command reference](https://docs.nvidia.com/deploy/nvidia-smi/#nvlink)
+
 ## Read the incident
 
 Run `python3 sentinel.py explain results/rtx3080ti-001.json` for a short operator view with measured phase throughput, clock, limit, correctness outcome and restoration status. The original JSON contains every recorded sample.

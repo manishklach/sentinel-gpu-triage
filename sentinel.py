@@ -7,7 +7,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 
-FIELDS = ("uuid", "name", "driver_version", "power.draw", "enforced.power.limit",
+GPU_SENSORS = ("power.draw", "temperature.gpu", "clocks.current.memory", "pcie.tx_kbps", "pcie.rx_kbps")
+
+FIELDS = ("uuid", "name", "driver_version", *GPU_SENSORS, "enforced.power.limit",
           "clocks.current.sm", "clocks_event_reasons_counters.sw_power_capping")
 
 

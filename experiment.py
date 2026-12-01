@@ -14,7 +14,7 @@ import bindings as native
 from machine_logs import snapshot
 from components import sampling
 
-from sentinel import FIELDS, canary, replay, query
+from sentinel import FIELDS, GPU_SENSORS, canary, replay, query
 
 
 def utc():
@@ -38,6 +38,7 @@ def sample(device):
     timestamp = (start + time.monotonic()) / 2
     return {"t": timestamp, "cap_us": counter_ns / 1000, "counter_ns": counter_ns,
             "counter_timestamp_us": source_us,
+            "gpu_sensors": {field: query(device, field) for field in GPU_SENSORS},
             "configured_w": float(reading(device, "power.limit")),
             "clock_mhz": float(reading(device, "clocks.current.sm")),
             "limit_w": float(reading(device, "enforced.power.limit"))}

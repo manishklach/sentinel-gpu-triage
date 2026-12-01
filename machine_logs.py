@@ -26,6 +26,12 @@ def snapshot(directory, stage, device, since):
                          "--since", since, "-n", "1000", "-u", "nvidia-fabricmanager",
                          "-u", "nvidia-dcgm", "-u", "nvidia-persistenced"],
     }
+    for name, flags in {
+        "nvlink-status": ["-s"], "nvlink-peer": ["-R"], "nvlink-lane-errors": ["-ec"],
+        "nvlink-payload-kib": ["-gt", "d"], "nvlink-wire-kib": ["-gt", "r"],
+        "nvlink-data-rate": ["-dr"],
+    }.items():
+        commands[name] = ["nvidia-smi", "nvlink", "-i", device, *flags]
     manifest = {}
     for name, argv in commands.items():
         item = manifest[name] = {"argv": argv, "collected_utc": datetime.now(timezone.utc).isoformat()}

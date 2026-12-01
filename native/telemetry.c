@@ -59,6 +59,17 @@ const char *triage_query(const char *selector, const char *key, char *out, unsig
     else if (strcmp(key, "clocks.current.sm") == 0) {
         rc = nvmlDeviceGetClockInfo(gpu, NVML_CLOCK_SM, &value);
         if (rc == NVML_SUCCESS) snprintf(out, size, "%u", value);
+    } else if (strcmp(key, "temperature.gpu") == 0) {
+        rc = nvmlDeviceGetTemperature(gpu, NVML_TEMPERATURE_GPU, &value);
+        if (rc == NVML_SUCCESS) snprintf(out, size, "%u", value);
+    } else if (strcmp(key, "clocks.current.memory") == 0) {
+        rc = nvmlDeviceGetClockInfo(gpu, NVML_CLOCK_MEM, &value);
+        if (rc == NVML_SUCCESS) snprintf(out, size, "%u", value);
+    } else if (strcmp(key, "pcie.tx_kbps") == 0 || strcmp(key, "pcie.rx_kbps") == 0) {
+        nvmlPcieUtilCounter_t counter = strcmp(key, "pcie.tx_kbps") == 0
+            ? NVML_PCIE_UTIL_TX_BYTES : NVML_PCIE_UTIL_RX_BYTES;
+        rc = nvmlDeviceGetPcieThroughput(gpu, counter, &value);
+        if (rc == NVML_SUCCESS) snprintf(out, size, "%u", value);
     } else if (strcmp(key, "clocks_event_reasons_counters.sw_power_capping") == 0) {
         nvmlFieldValue_t field = {0};
         const char *error = power_counter(gpu, &field);
