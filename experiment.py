@@ -9,8 +9,9 @@ import signal
 import tempfile
 import threading
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 import bindings as native
+from machine_logs import snapshot
 
 from sentinel import FIELDS, canary, replay, query
 
@@ -154,10 +155,11 @@ def run(args, packet, save):
                 step()
                 time.sleep(delay)
 
-            evidence = {"phase": name, "samples": []}
+            evidence = {"phase": name, "samples": [], "started_utc": utc()}
             packet["attempt"] = evidence
             packet["phases"][name] = measure(device, args.seconds, paced_step if delay else step,
                                              evidence, allow_invalid_fraction=args.pace_ms is not None)
+            packet["phases"][name].update(started_utc=evidence["started_utc"], ended_utc=utc())
             del packet["attempt"]
             save()
 
@@ -213,11 +215,29 @@ def main():
     def interrupt(signum, frame):
         raise KeyboardInterrupt(f"signal {signum}")
 
+    log_dir = args.output.with_name(args.output.name + ".machine-logs")
+    start = datetime.fromisoformat(packet["started_utc"])
+    packet["machine_logs"] = {"directory": log_dir.name}
+
+    def capture(stage, since):
+        try:
+            if stage == "before":
+                log_dir.mkdir(mode=0o700)
+            packet["machine_logs"][stage] = snapshot(log_dir, stage, args.device,
+                                                     since.strftime("%Y-%m-%d %H:%M:%S"))
+        except OSError as exc:
+            packet["machine_logs"][stage] = {"error": str(exc)}
+
     signal.signal(signal.SIGTERM, interrupt)
     try:
+        capture("before", start - timedelta(minutes=5))
+        save()
         run(args, packet, save)
     except (Exception, KeyboardInterrupt) as exc:
         packet["error"] = str(exc) or type(exc).__name__
+    save()
+    if not packet["machine_logs"].get("before", {}).get("error"):
+        capture("after", start)
     save()
     print(f"{packet['status']}: {args.output}", packet.get("error", ""))
     return int(packet["status"] != "complete")

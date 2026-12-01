@@ -1,6 +1,8 @@
 # SENTINEL
 
-SENTINEL helps a GPU operator investigate a slowdown. A controlled experiment runs the same workload at the original power limit, at a lower limit, and after restoration. Its JSON incident report includes the evidence behind the diagnosis and the outcome of a separate integer correctness test.
+SENTINEL's goal is to measure GPU reliability, performance degradation, and workload fault tolerance over time. Operators need to know when a device drifts from its own baseline, whether work stays correct through a disruption, and how much time and work recovery costs. The first implementation answers a narrower question: can a controlled experiment explain a slowdown? Its incident packet joins phase measurements, a correctness check, and the machine evidence visible to the runner.
+
+Each new experiment writes a sibling `<packet>.machine-logs/` directory. Export **both** the JSON packet and this directory before terminating a rental. The manifests distinguish captured, empty and unavailable sources. The sidecar can contain host identifiers and process details and is excluded from Git by default. See the [measurement plan](SPEC.md#reliability-degradation-and-fault-tolerance) for the H200 and B300 trial design.
 
 ## Hardware validation checkpoint — December 1, 2026
 

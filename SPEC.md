@@ -2,6 +2,24 @@
 
 ## Operator decision
 
+### Reliability, degradation and fault tolerance
+
+Incident triage is the first instrument in a longer measurement program. For H200 and B300, the intended measurements are:
+
+| Question | Measurement | Required evidence |
+|---|---|---|
+| How reliable was the observed workload? | Correctness mismatches, job failures and device fault events per observed GPU-hour, with observation gaps disclosed | Workload outcomes, exposure time and log coverage. Repeated messages for one incident must be deduplicated. |
+| Is performance degrading over time? | Within-device change in warmed throughput, clocks and throttle duration at matched workload and configuration | Private stable device identity, workload revision, driver, power policy and timestamped repeated baselines. Keep different devices and firmware epochs separate. |
+| What faults can the workload tolerate? | Correct completion after a specified disruption, time to detect, time to resume correct output, lost work and recovery success across attempts | A separately authorized, labeled fault trial with pre-fault baseline, fault timestamp, checkpoint/retry events and post-recovery correctness. Record failed and timed-out recoveries. |
+
+The first session on each architecture should establish which signals are visible, measure unchanged-limit variability, and preserve the raw diagnostic bundle. Revisit the same identified device for longitudinal drift. A software-paced slowdown is a performance control. A power-setting restoration measures configuration recovery. Neither establishes workload fault tolerance. Longitudinal scoring and fault-injection/recovery measurement are planned capabilities.
+
+### Machine evidence
+
+New experiments collect before/after snapshots outside timed phases and record UTC phase boundaries. The first kernel and service log window includes five minutes of context; the final window starts at experiment launch. Sources include per-device NVIDIA diagnostics (including ECC, row-remap, thermal and power details where exposed), topology, NVLink error counters, PCI inventory, kernel version, GPU/PCIe/memory-related kernel events from journald and dmesg, and NVIDIA service journals. Each manifest records command, collection time, disposition, and file hash when output was captured. Queries use existing container privileges. An empty visible log window cannot establish the absence of a host fault.
+
+Journal queries request up to 4,000 kernel entries and 1,000 service entries; retained output is capped at 512 KiB per source per snapshot. A forced termination can leave only the initial snapshot. Provider control-plane events and application checkpoint logs require separate integration. Keep raw bundles in operator storage and publish reviewed excerpts with trial packets.
+
 An operator investigating poor throughput needs to decide whether a configured power limit explains the behavior and whether a small known-answer calculation merits further investigation. The deliverable is a portable JSON incident packet for a single physical NVIDIA GPU. Useful evidence includes a negative or inconclusive result.
 
 ## Inputs and boundaries
