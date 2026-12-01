@@ -9,6 +9,10 @@ Repeated controls on one allocation measure within-device variability.
 | [l4-001](l4-001.json) | pass | Insufficient Permissions | 589.07 |
 | [l4-002](l4-002.json) | pass | Counter delta outside measurement interval | — |
 | [l4-003](l4-003.json) | pass | Control completed | 582.62 |
+| [l4-004](l4-004.json) | pass | Control completed | 572.32 |
+| [l4-005](l4-005.json) | pass | Counter delta outside measurement interval | — |
+| [l4-006](l4-006.json) | pass | Control completed | 579.02 |
+| [l4-007](l4-007.json) | pass | Control completed | 576.52 |
 | [rtx3080ti-001](rtx3080ti-001.json) | pass | Insufficient Permissions | 535.53 |
 | [rtx3080ti-002](rtx3080ti-002.json) | pass | Control completed | 532.99 |
 | [rtx3080ti-003](rtx3080ti-003.json) | pass | Control completed | 530.98 |
@@ -18,6 +22,12 @@ Repeated controls on one allocation measure within-device variability.
 | [rtx3080ti-007](rtx3080ti-007.json) | pass | Control completed | 528.95 |
 | [rtx3080ti-008](rtx3080ti-008.json) | pass | Control completed | 529.05 |
 | [rtx3080ti-009](rtx3080ti-009.json) | pass | Control completed | 528.92 |
+| [rtx3080ti-010](rtx3080ti-010.json) | pass | Control completed | 529.07 |
+| [rtx3080ti-011](rtx3080ti-011.json) | pass | Control completed | 528.95 |
+| [rtx3080ti-012](rtx3080ti-012.json) | pass | Control completed | 528.88 |
+| [rtx3080ti-013](rtx3080ti-013.json) | pass | Control completed | 529.00 |
+| [rtx3080ti-014](rtx3080ti-014.json) | pass | Control completed | 529.05 |
+| [rtx3080ti-015](rtx3080ti-015.json) | pass | Control completed | 528.93 |
 | [rtx3090-baseline](rtx3090-baseline.json) | pass | Enforced limit changed within a phase | — |
 | [rtx3090-first](rtx3090-first.json) | pass | Enforced limit changed within a phase | — |
 
@@ -25,5 +35,5 @@ Repeated controls on one allocation measure within-device variability.
 
 | GPU | Completed | Minimum | Median | Maximum |
 |---|---:|---:|---:|---:|
-| NVIDIA GeForce RTX 3080 Ti | 8 | 528.87 | 528.96 | 532.99 |
-| NVIDIA L4 | 1 | 582.62 | 582.62 | 582.62 |
+| NVIDIA GeForce RTX 3080 Ti | 14 | 528.87 | 528.96 | 532.99 |
+| NVIDIA L4 | 4 | 572.32 | 577.77 | 582.62 |
