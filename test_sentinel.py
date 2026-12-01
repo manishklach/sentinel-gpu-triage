@@ -28,6 +28,14 @@ class TriageTests(unittest.TestCase):
             self.phases["restored"]["throughput"] = restored
             self.assertEqual(sentinel.diagnose(self.phases)["finding"], finding)
 
+    def test_software_pacing_at_same_limit(self):
+        phases = self.phases
+        phases["paced"] = phases.pop("capped")
+        phases["paced"]["limit_w"] = phases["baseline"]["limit_w"]
+        result = sentinel.replay({"kind": "software-paced negative control", "phases": phases})
+        self.assertEqual(result["diagnosis"]["finding"], "inconclusive")
+        self.assertEqual(result["diagnosis"]["throughput_loss_percent"], 24)
+
     def test_reset_rejected(self):
         samples = [dict(t=0, cap_us=900, limit_w=70, clock_mhz=1000),
                    dict(t=1, cap_us=10, limit_w=70, clock_mhz=1000)]

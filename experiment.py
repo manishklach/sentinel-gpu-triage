@@ -12,7 +12,7 @@ import time
 from datetime import datetime, timezone
 import bindings as native
 
-from sentinel import FIELDS, canary, diagnose, query
+from sentinel import FIELDS, canary, replay, query
 
 
 def utc():
@@ -136,10 +136,14 @@ def run(args, packet, save):
         def step():
             native.checked(cuda.triage_workload_step())
 
-        def phase(name):
+        def phase(name, delay=0):
+            def paced_step():
+                step()
+                time.sleep(delay)
+
             evidence = {"phase": name, "samples": []}
             packet["attempt"] = evidence
-            packet["phases"][name] = measure(device, args.seconds, step, evidence)
+            packet["phases"][name] = measure(device, args.seconds, paced_step if delay else step, evidence)
             del packet["attempt"]
             save()
 
@@ -148,12 +152,16 @@ def run(args, packet, save):
             if args.control:
                 packet.update(status="complete", kind="unchanged-limit control")
                 return
-            with temporary_cap(device, args.cap_watts, original, packet, save):
-                phase("capped")
+            if args.pace_ms is not None:
+                packet.update(kind="software-paced negative control", pace_ms=args.pace_ms)
+                phase("paced", args.pace_ms / 1000)
+            else:
+                with temporary_cap(device, args.cap_watts, original, packet, save):
+                    phase("capped")
             phase("restored")
         finally:
             cuda.triage_workload_close()
-    packet["diagnosis"] = diagnose(packet["phases"])
+    packet["diagnosis"] = replay(packet | {"status": "complete"})["diagnosis"]
     packet["status"] = "complete"
 
 
@@ -163,12 +171,15 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--cap-watts", type=float)
     mode.add_argument("--control", action="store_true", help="Measure a warmed baseline at the existing limit")
+    mode.add_argument("--pace-ms", type=float, help="Insert a host delay after each GEMM in the middle phase")
     parser.add_argument("--seconds", type=int, default=20)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.seconds < 5 or (args.cap_watts is not None and
                             (not math.isfinite(args.cap_watts) or args.cap_watts <= 0)):
         parser.error("Use at least 5 seconds per phase and a positive finite cap")
+    if args.pace_ms is not None and (not math.isfinite(args.pace_ms) or not 0 < args.pace_ms <= 100):
+        parser.error("Use a finite pacing interval above zero and at most 100 ms")
     with args.output.open("x") as file:
         file.write("{}\n")
     packet = {"schema_version": 1, "source": "live", "started_utc": utc(),

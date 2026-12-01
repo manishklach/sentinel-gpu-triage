@@ -51,7 +51,10 @@ def replay(record):
         if phase is None and not record.get("error"):
             raise ValueError("Control packet lacks a measured baseline")
         return record
-    return dict(record, diagnosis=diagnose(record["phases"]))
+    phases = record["phases"]
+    if record.get("kind") == "software-paced negative control":
+        phases = dict(phases, capped=phases["paced"])
+    return dict(record, diagnosis=diagnose(phases))
 
 
 def main():
