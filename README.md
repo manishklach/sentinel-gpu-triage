@@ -79,6 +79,14 @@ One H200 pair ran both the one-way and simultaneous tests. With both GPUs sendin
 
 [Throughput and endpoint counter graphs](docs/blog/when-a-gpu-slows-down.md#repeating-both-tests-on-one-h200-pair) · [H200 benchmark, raw counter snapshots and transfer records](results/dual-h200-nvlink-2026-12-01/README.md)
 
+### Dual B300, H200 and A100 NVLink comparison
+
+Two B300 SXM6 PC GPUs sustained **1,322.70 GB/s aggregate** while sending and receiving simultaneously, versus **711.99 GB/s** on H200 and **501.98 GB/s** on A100. B300 delivered 652.28 and 650.54 GB/s in the separate one-way loops. During simultaneous copies, both endpoints in both directions matched the application payload exactly at the counters’ KiB resolution.
+
+![Measured one-way and simultaneous throughput on B300, H200 and A100 GPU pairs](docs/blog/b300-h200-a100-throughput.png)
+
+[Three-way throughput and TX/RX counter graphs](docs/blog/when-a-gpu-slows-down.md#how-the-b300-pair-compares) · [B300 trial report and telemetry](results/dual-b300-nvlink-2026-12-01/README.md)
+
 ## Implementation
 
 ### Monitor a Linux workload

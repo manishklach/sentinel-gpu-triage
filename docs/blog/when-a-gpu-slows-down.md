@@ -134,6 +134,24 @@ The simultaneous H200 loops overlapped for 12.000132 seconds. Dividing their com
 
 Each endpoint is compared independently with the application. Sum the after-minus-before payload counters across that GPU’s links, then subtract the loop’s copy count multiplied by 65,536 KiB. The H200 forward simultaneous loop completed 65,416 copies. Both its sender and receiver measured exactly 4,287,102,976 KiB. All four simultaneous H200 endpoint residuals were zero at the driver's KiB resolution. In the one-way windows they ranged from −1 to +1 KiB. The corresponding A100 maxima were 4 KiB simultaneous and 2 KiB one-way. Snapshots include setup and final validation, while throughput uses only the timed loops. [H200 transfer records, benchmark and counter logs](../../results/dual-h200-nvlink-2026-12-01/README.md)
 
+## How the B300 pair compares
+
+One B300 SXM6 PC pair ran the same CUDA and capture sources as the earlier H200 and A100 trials. Each sender copied 64 MiB, synchronized, and repeated for 12 seconds. Separate source and destination buffers allowed the two simultaneous loops to overlap for 12.000044 seconds. All four final B300 receive buffers passed a full byte comparison.
+
+| Pair | One-way 0→1 / 1→0 (GB/s) | Simultaneous 0→1 / 1→0 (GB/s) | Simultaneous aggregate (GB/s) |
+|---|---:|---:|---:|
+| A100 NV12 | 256.48 / 257.86 | 251.52 / 250.46 | 501.98 |
+| H200 NV18 | 357.54 / 360.97 | 365.83 / 346.16 | 711.99 |
+| B300 NV18 | 652.28 / 650.54 | 661.36 / 661.33 | 1,322.70 |
+
+![One-way and simultaneous throughput in both directions across all three GPU pairs](b300-h200-a100-throughput.png)
+
+B300 sustained nearly equal rates in both directions under simultaneous load. Its aggregate, calculated from both loops’ completed bytes divided by their shared wall-clock span, reached 1.86× H200 and 2.63× A100. B300 and H200 each ran both modes on one 18-link placement. A100 used separate 12-link placements for the two modes. These single trials include differences in hardware, placement and software stack.
+
+![One-way and simultaneous TX and RX counter differences from application bytes for A100, H200 and B300](b300-h200-a100-counters.png)
+
+For each directional loop, sum the change in per-link TX at its sender and RX at its receiver, then compare each endpoint independently with the copied payload. In the B300 simultaneous forward loop, 118,262 copies accounted for 7,750,418,432 KiB. Both endpoints reported that exact increase. The reverse loop also matched exactly, as did both H200 simultaneous loops. The largest A100 simultaneous discrepancy was 4 KiB. In the B300 one-way run, each of the four endpoint counters finished 4 KiB below its application total. These whole-KiB snapshots bracket setup and verification as well as the timed copies; they do not identify the cause of that small difference. [B300 transfer records, source and link snapshots](../../results/dual-b300-nvlink-2026-12-01/README.md)
+
 ## Reproduce the finding on a CPU
 
 From a Linux checkout with Python 3.9+, GNU Make and a C11 compiler:
