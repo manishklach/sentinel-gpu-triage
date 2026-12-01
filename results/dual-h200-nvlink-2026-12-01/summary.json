@@ -1,0 +1,90 @@
+{
+  "raw_sha256": "a0016438dfcc4ddad65cb7054934ef608f57f80e5d3b0e4ea3a2c6d89c8ac996",
+  "verified_files": 120,
+  "runs": {
+    "oneway": {
+      "links": 18,
+      "loops": [
+        {
+          "src": 0,
+          "dst": 1,
+          "bytes_per_copy": 67108864,
+          "copies": 63934,
+          "seconds": 12.000028393,
+          "verified_bytes": 67108864,
+          "GB_s": 357.54399660244206,
+          "tx_residual_KiB": 0,
+          "rx_residual_KiB": -1
+        },
+        {
+          "src": 1,
+          "dst": 0,
+          "bytes_per_copy": 67108864,
+          "copies": 64546,
+          "seconds": 12.00005747,
+          "verified_bytes": 67108864,
+          "GB_s": 360.9656659205983,
+          "tx_residual_KiB": 1,
+          "rx_residual_KiB": 0
+        }
+      ],
+      "delta_KiB": {
+        "0": {
+          "Tx": 4189978624,
+          "Rx": 4230086656
+        },
+        "1": {
+          "Tx": 4230086657,
+          "Rx": 4189978623
+        }
+      },
+      "host_samples": 16,
+      "gpu_samples": 98
+    },
+    "duplex": {
+      "links": 18,
+      "loops": [
+        {
+          "src": 0,
+          "dst": 1,
+          "bytes_per_copy": 67108864,
+          "copies": 65416,
+          "seconds": 12.000178257,
+          "start_s": 0.0,
+          "end_s": 12.000178257,
+          "verified_bytes": 67108864,
+          "GB_s": 365.8273530114612,
+          "tx_residual_KiB": 0,
+          "rx_residual_KiB": 0
+        },
+        {
+          "src": 1,
+          "dst": 0,
+          "bytes_per_copy": 67108864,
+          "copies": 61900,
+          "seconds": 12.000199533,
+          "start_s": 4.5791e-05,
+          "end_s": 12.000245324,
+          "verified_bytes": 67108864,
+          "GB_s": 346.1641342026508,
+          "tx_residual_KiB": 0,
+          "rx_residual_KiB": 0
+        }
+      ],
+      "delta_KiB": {
+        "0": {
+          "Tx": 4287102976,
+          "Rx": 4056678400
+        },
+        "1": {
+          "Tx": 4056678400,
+          "Rx": 4287102976
+        }
+      },
+      "host_samples": 9,
+      "gpu_samples": 48,
+      "overlap_s": 12.000132466,
+      "aggregate_GB_s": 711.9881217708346
+    }
+  }
+}
