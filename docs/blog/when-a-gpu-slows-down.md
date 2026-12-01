@@ -79,6 +79,25 @@ The second graph subtracts the initial cumulative counter from each reading and 
 
 Both attempts to lower the limit returned `Insufficient Permissions`. The experiment stopped after baseline and verified the original limit by read-back. Neither packet contains a capped workload phase or a recovery throughput measurement. The effect of lowering either limit therefore remains unmeasured. A repeat needs write access plus read-back of the enforced limit under load, followed by a restored workload phase. [Packets, component traces and log manifests](../../results/h200-b300-2026-12-01/README.md)
 
+## Following a peer copy across 12 NVLinks
+
+A topology entry tells us which path two GPUs can use. To check which path carried the workload, we rented two A100 SXM4 80 GB GPUs on Runpod. Their topology matrix showed `NV12`, and CUDA confirmed peer access in both directions. The benchmark initialized a 64 MiB source buffer, issued a peer copy, synchronized, then repeated for 12 seconds. It switched direction with a new deterministic pattern and checked the entire final destination buffer after each loop.
+
+| Direction | Completed copies | Application bytes | Wall-clock GB/s |
+|---|---:|---:|---:|
+| GPU 0 → GPU 1 | 45,863 | 3,077,813,829,632 | 256.48 |
+| GPU 1 → GPU 0 | 46,109 | 3,094,322,610,176 | 257.86 |
+
+![Application bytes, sender TX and receiver RX round to 3.0778 TB forward and 3.0943 TB in reverse](a100-peer-payload.png)
+
+The application total is the completed copy count multiplied by 67,108,864 bytes. The driver provides an independent measurement in KiB. For each of the 12 links, we subtracted the initial payload counter from the final counter, summed those differences and multiplied by 1,024. A forward copy appears once in GPU 0 TX and once in GPU 1 RX. Adding those endpoints would count the same payload twice.
+
+![Endpoint counters minus application payload in KiB for each direction](a100-peer-differences.png)
+
+At byte scale, forward TX was 1,024 bytes above the application total and forward RX was 1,024 bytes below. Reverse TX was 2,048 bytes above and reverse RX matched exactly. The driver reports whole KiB, and the counter snapshots bracket both loops plus setup and validation. The evidence supports agreement to within 2 KiB but cannot resolve the cause of those small differences. The rates are decimal GB/s from the timed, synchronized copy loops. Simultaneous bidirectional bandwidth remains unmeasured.
+
+The archive includes the benchmark, four per-device payload snapshots, 88 GPU sensor records and 13 Linux component samples. To reproduce the comparison, extract the ZIP, verify its `SHA256SUMS`, and pair each row of `transfers.jsonl` with the sender and receiver logs named `before-nvlink-payload-kib.log` and `after-nvlink-payload-kib.log`. [Run report and telemetry archive](../../results/dual-a100-nvlink-2026-12-01/README.md)
+
 ## Reproduce the finding on a CPU
 
 From a Linux checkout with Python 3.9+, GNU Make and a C11 compiler:

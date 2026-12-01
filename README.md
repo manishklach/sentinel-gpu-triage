@@ -57,6 +57,14 @@ The H200 counter advanced throughout most of its baseline. Both drivers denied t
 
 **Resume point.** Positive power-cap attribution on hardware is still open. The RTX 3090 trials encountered changing enforced limits during baseline. The RTX 3080 Ti and L4 containers denied the cap write and verified the original limit. Resume on an exclusively assigned GPU whose operator permits changing the power limit. Capture one baseline, capped and restored packet, verify the original setting, then replay the diagnosis against the raw evidence.
 
+### Dual A100 peer transfers over NVLink
+
+Two Runpod A100 SXM4 80 GB GPUs sustained **256.48 GB/s** from GPU 0 to GPU 1 and **257.86 GB/s** in reverse. Each direction ran alone for 12 seconds with 64 MiB peer copies. Across 12 bonded links, sender TX and receiver RX each agreed with the application’s copied payload to within **2 KiB** over more than 3 TB per direction.
+
+![Sender TX and receiver RX differ from copied payload by +1 and −1 KiB forward, +2 and 0 KiB in reverse](docs/blog/a100-peer-differences.png)
+
+[Counter reconciliation in the technical blog](docs/blog/when-a-gpu-slows-down.md#following-a-peer-copy-across-12-nvlinks) · [Benchmark source, measurements and telemetry archive](results/dual-a100-nvlink-2026-12-01/README.md)
+
 ## Implementation
 
 ### Monitor a Linux workload
