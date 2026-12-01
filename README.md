@@ -2,6 +2,8 @@
 
 SENTINEL records what a Linux system does while a workload runs. Use it to investigate CPU contention, memory pressure, disk and network activity, or an NVIDIA GPU slowdown. The host collector records timestamped component counters and hardware attributes. The GPU runner adds a correctness check, controlled workload phases and an auditable diagnosis. Longitudinal degradation detection and workload recovery after faults are goals for future validation.
 
+[H200 and B300 trial results](results/h200-b300-2026-12-01/README.md) include loaded GPU baselines, correctness checks, Linux telemetry and the outcome of both power-cap attempts.
+
 ## Choose a workflow
 
 | Operator question | Entry point | Evidence to open first |
