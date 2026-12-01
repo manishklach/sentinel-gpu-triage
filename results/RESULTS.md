@@ -18,6 +18,7 @@ Repeated controls on one allocation measure within-device variability.
 | [l4-103](l4-103.json) | pass | Counter delta outside measurement interval | — | — |
 | [l4-104](l4-104.json) | pass | Counter delta outside measurement interval | — | — |
 | [l4-105](l4-105.json) | pass | inconclusive | 578.74 | 29.12% |
+| [l4-201](l4-201.json) | pass | Counter delta outside measurement interval | 571.18 | — |
 | [rtx3080ti-001](rtx3080ti-001.json) | pass | Insufficient Permissions | 535.53 | — |
 | [rtx3080ti-002](rtx3080ti-002.json) | pass | Control completed | 532.99 | — |
 | [rtx3080ti-003](rtx3080ti-003.json) | pass | Control completed | 530.98 | — |
