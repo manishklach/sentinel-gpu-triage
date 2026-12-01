@@ -1,6 +1,39 @@
 # SENTINEL
 
-SENTINEL's goal is to measure GPU reliability, performance degradation, and workload fault tolerance over time. Operators need to know when a device drifts from its own baseline, whether work stays correct through a disruption, and how much time and work recovery costs. The first implementation answers a narrower question: can a controlled experiment explain a slowdown? Its incident packet joins phase measurements, a correctness check, and the machine evidence visible to the runner.
+SENTINEL records what a Linux system does while a workload runs. Use it to investigate CPU contention, memory pressure, disk and network activity, or an NVIDIA GPU slowdown. The host collector records timestamped component counters and hardware attributes. The GPU runner adds a correctness check, controlled workload phases and an auditable diagnosis. Longitudinal degradation detection and workload recovery after faults are goals for future validation.
+
+## Choose a workflow
+
+| Operator question | Entry point | Evidence to open first |
+|---|---|---|
+| What changed while my command ran? | `host.py --output run -- COMMAND [ARGS...]` | `run/manifest.json` for workload timing and exit status, then `components.jsonl` |
+| Is an already-running service under resource pressure? | `host.py --seconds 60 --output window` | Pressure, paging, scheduler and device counters across the window |
+| Is an EC2 guest reaching an ENA allowance? | `ec2.py --seconds 60 --output guest` | Per-interface ENA counters when the driver and ethtool expose them |
+| Does a lower GPU limit explain a slowdown? | `experiment.py` on an exclusively assigned NVIDIA GPU | Phase throughput, enforced limits, throttle fractions and restoration status |
+| Can I reproduce a published finding locally? | `make test`, then `python3 results/audit.py` | Recomputed GPU summaries, answers and diagnoses |
+
+## First host trace
+
+From a Linux checkout with Python 3.9+, Make, a C11 compiler and matching Python development headers:
+
+~~~sh
+make host
+python3 host.py --interval 1 --sysfs-interval 3 --label mixed-load \
+  --output first-trace -- python3 examples/mixed_load.py
+python3 -m json.tool first-trace/manifest.json
+~~~
+
+Choose a fresh output directory for each run. The example exercises CPU, resident memory, synchronized writes and TCP loopback for about six seconds. Replace the command after `--` with your own application. Treat the trace as namespace-visible system activity: other jobs, kernel work and the hypervisor can affect it.
+
+### Reading the two time series
+
+| File | Contents | Interpretation |
+|---|---|---|
+| `manifest.json` | Requested interval, label, timestamps, sample count and completion status; child exit code in command mode | A completed capture can contain a failed workload. Check both statuses. |
+| `components.jsonl` | One JSON object per fast sample, including stage, timestamps, collection duration and component backend | Difference cumulative counters between adjacent samples and divide by actual elapsed time for rates. Read gauges such as available memory directly. |
+| `sysfs.jsonl` | Before/after snapshots plus periodic readings of visible CPU policies, sensors, PCIe, NUMA and block queues | Inspect the field inventory for that host. A family marked `no visible fields` has unknown values. |
+
+Fast and sysfs intervals default to 2 and 15 seconds respectively. For CPU utilization, difference per-mode ticks and avoid counting guest ticks twice. For disk bytes, multiply the read/write sector deltas by 512. For network activity, compare each interface separately; traffic on loopback can dominate a local benchmark. A decreasing counter needs a new measurement interval. [Metric catalog and source manuals](docs/component-metrics.md)
 
 Each new experiment writes a sibling `<packet>.machine-logs/` directory. Export **both** the JSON packet and this directory before terminating a rental. The manifests distinguish captured, empty and unavailable sources. The sidecar can contain host identifiers and process details and is excluded from Git by default. See the [measurement plan](SPEC.md#reliability-degradation-and-fault-tolerance) for the H200 and B300 trial design.
 
@@ -93,4 +126,8 @@ The [v1 specification](SPEC.md) defines the measurement model, provisional thres
 
 Use `--pace-ms 2` in place of `--control` to apply a two-millisecond host delay in the middle of a three-phase run. This negative control exercises attribution on hosts with read-only power settings.
 
-After building the C core with make, run python3 results/audit.py to recompute archived phase summaries, correctness checks, and completed diagnoses from the public packets.
+After building the C core with `make`, run `python3 results/audit.py` to recompute archived phase summaries, correctness checks, and completed diagnoses from the public packets.
+
+## License
+
+SENTINEL is distributed under the [MIT License](LICENSE).
