@@ -7,6 +7,11 @@ from pathlib import Path
 import threading
 import time
 
+try:
+    from build import _linux_metrics
+except ImportError:
+    _linux_metrics = None
+
 
 CPU = "user nice system idle iowait irq softirq steal guest guest_nice".split()
 NET = [f"{direction}_{key}" for direction, names in (
@@ -107,9 +112,13 @@ def collect(proc=Path("/proc"), cgroup=None, output_dir=Path(".")):
         specs[f"{resource}_pressure"] = (f"pressure/{resource}", str.strip)
     start = time.monotonic()
     result = {"utc": datetime.now(timezone.utc).isoformat(), "t": start,
+              "component_backend": "c" if _linux_metrics is not None else "python",
               "clock_ticks_per_second": os.sysconf("SC_CLK_TCK")}
+    if _linux_metrics is not None:
+        result.update(_linux_metrics.proc_tables(os.fspath(proc)))
     for name, (source, parser) in specs.items():
-        result[name] = read(proc / source, parser)
+        if name not in result:
+            result[name] = read(proc / source, parser)
     result["cgroup_v2"] = ({"status": "observed", "fields":
         {key: read(cgroup / key, str.strip) for key in ("cpu.stat", "cpu.max", "memory.current",
          "memory.max", "memory.events", "io.stat", "pids.current")}}
@@ -156,7 +165,10 @@ def hardware_snapshot(root=Path("/sys")):
     })
     result = {"utc": datetime.now(timezone.utc).isoformat(), "t": started}
     for family, globs in patterns.items():
-        values = {str(p.relative_to(root)): read(p, str.strip) for g in globs for p in root.glob(g)}
+        if _linux_metrics is not None:
+            values = _linux_metrics.sysfs_fields(os.fspath(root), globs)
+        else:
+            values = {str(p.relative_to(root)): read(p, str.strip) for g in globs for p in root.glob(g)}
         result[family] = {"status": "enumerated" if values else "no visible fields", "fields": values}
     result["collection_s"] = time.monotonic() - started
     return result

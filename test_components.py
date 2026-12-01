@@ -2,11 +2,28 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
+import components
 
 from components import collect, hardware_snapshot, load_average, parse_disk, parse_net, parse_stat, protocols, sampling
 
 
 class ComponentTests(unittest.TestCase):
+    @unittest.skipIf(components._linux_metrics is None, "make host to exercise native parity")
+    def test_native_matches_source_only_counter_layout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "net").mkdir()
+            (root / "net/dev").write_text("first\nsecond\n lo: " + " ".join(map(str, range(16))))
+            (root / "stat").write_text("cpu0 0 1 2 3 4\nctxt 12345\n")
+            (root / "diskstats").write_text("8 1 sda1 " + " ".join(map(str, range(17))))
+            (root / "meminfo").write_text("MemFree: 123 kB\n")
+            (root / "vmstat").write_text("pgfault 18446744073709551615\n")
+            actual = components._linux_metrics.proc_tables(str(root))
+            with patch.object(components, "_linux_metrics", None):
+                reference = collect(proc=root)
+            self.assertEqual(actual, {name: reference[name] for name in actual})
+
     def test_load_protocols_and_frequency_residency(self):
         load = load_average("1.25 0.80 0.40 3/70 401")
         self.assertEqual((load["load_1m"], load["runnable_entities"]), (1.25, 3))

@@ -5,8 +5,13 @@ CFLAGS ?= -O2 -Wall -Wextra
 CUDA_FLAGS ?=
 BUILD := build
 
-.PHONY: all gpu test
+.PHONY: all gpu host test
 all: $(BUILD)/libtriage.so
+PYTHON_CONFIG ?= python3-config
+ifneq ($(shell command -v $(PYTHON_CONFIG) 2>/dev/null),)
+all: host
+endif
+host: $(BUILD)/_linux_metrics$(shell $(PYTHON_CONFIG) --extension-suffix)
 gpu: all $(BUILD)/libtriage_cuda.so $(BUILD)/libtriage_nvml.so
 test: all
 	python3 -m unittest -v
@@ -16,6 +21,9 @@ $(BUILD):
 
 $(BUILD)/libtriage.so: native/triage.c | $(BUILD)
 	$(CC) -std=c11 $(CFLAGS) -shared -fPIC $< -o $@
+
+$(BUILD)/_linux_metrics%.so: native/linux_metrics.c | $(BUILD)
+	$(CC) -std=c11 $(CFLAGS) -shared -fPIC $$($(PYTHON_CONFIG) --includes) $< -o $@
 
 $(BUILD)/workload.o: native/workload.c | $(BUILD)
 	$(CC) -std=c11 $(CFLAGS) -fPIC -I$(CUDA_HOME)/include -c $< -o $@

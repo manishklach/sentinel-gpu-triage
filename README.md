@@ -18,6 +18,8 @@ Twenty completed software-paced trials tested whether a deliberately slowed work
 
 ### Monitor a Linux workload
 
+Run `make host` on the target Linux machine to build the C collection backend. It requires a C11 compiler and the development headers for the Python interpreter running SENTINEL (`python3-dev` on Ubuntu, `python3-devel` on Amazon Linux). Host, EC2 and GPU runs automatically use it for per-core CPU counters, network interfaces, block I/O, memory and VM counters, and sysfs sensor discovery and reads. Python retains CLI and workload orchestration, JSON serialization, ancillary procfs sources and the source-only fallback for minimal guests. Build outside the timed interval. To verify the backend, run `python3 -c "from components import _linux_metrics; print(_linux_metrics.__file__)"` from this checkout.
+
 Use the shared collector on bare metal, VMs or containers. It needs Python 3.9+ and runs independently of CUDA and cloud credentials. Choose a time window for an existing service, or bracket a real command with before, during and after samples. The command form propagates the workload exit code.
 
 ~~~sh
