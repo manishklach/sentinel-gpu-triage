@@ -43,6 +43,17 @@ def diagnose(phases):
             "throughput_loss_percent": round(loss.value, 2)}
 
 
+def replay(record):
+    if record.get("status") == "incomplete":
+        return record
+    if record.get("kind") == "unchanged-limit control":
+        phase = record.get("phase") or record.get("phases", {}).get("baseline")
+        if phase is None and not record.get("error"):
+            raise ValueError("Control packet lacks a measured baseline")
+        return record
+    return dict(record, diagnosis=diagnose(record["phases"]))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -59,8 +70,7 @@ def main():
             result = {"status": "unavailable", "reason": str(exc)}
     else:
         try:
-            result = json.loads(args.record.read_text(encoding="utf-8-sig"))
-            result["diagnosis"] = diagnose(result["phases"])
+            result = replay(json.loads(args.record.read_text(encoding="utf-8-sig")))
         except (OSError, RuntimeError, ValueError, TypeError, KeyError) as exc:
             parser.error(f"Invalid incident record: {exc}")
     print(json.dumps({"generated_utc": datetime.now(timezone.utc).isoformat(),

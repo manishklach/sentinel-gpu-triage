@@ -12,6 +12,14 @@ ROOT = Path(__file__).parent
 
 
 class TriageTests(unittest.TestCase):
+    def test_partial_and_control_replay(self):
+        for record in ({"status": "incomplete", "phases": {}},
+                       {"kind": "unchanged-limit control", "phase": {"throughput": 2}},
+                       {"kind": "unchanged-limit control", "error": "counter reset"}):
+            self.assertEqual(sentinel.replay(record), record)
+        with self.assertRaisesRegex(ValueError, "lacks"):
+            sentinel.replay({"kind": "unchanged-limit control"})
+
     def setUp(self):
         self.phases = json.loads((ROOT / "examples/power-cap.json").read_text())["phases"]
 

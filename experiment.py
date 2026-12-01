@@ -90,7 +90,7 @@ def measure(device, seconds, step, evidence):
         evidence.update(iterations=iterations, elapsed_s=time.monotonic() - start)
     if failures:
         raise failures[0]
-    return summarize(samples, iterations, elapsed)
+    return dict(summarize(samples, iterations, elapsed), warmup=warmup)
 
 
 @contextmanager

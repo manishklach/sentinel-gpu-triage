@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 from statistics import median
+from collections import defaultdict
 
 
 root = Path(__file__).resolve().parent
@@ -13,16 +14,21 @@ lines = [
     "| Packet | Canary | Outcome | Measured GEMMs/s |",
     "|---|---|---|---:|",
 ]
-controls = []
+controls = defaultdict(list)
 for path in sorted(root.glob("*.json")):
     r = json.loads(path.read_text())
     phase = r.get("phase") or r.get("phases", {}).get("baseline", {})
     speed = phase.get("throughput")
     if speed is not None and r.get("kind") == "unchanged-limit control":
-        controls.append(speed)
+        model = r.get("model") or r.get("probe", {}).get("name", {}).get("value", "unknown")
+        controls[model].append(speed)
     outcome = r.get("error") or r.get("diagnosis", {}).get("finding") or "Control completed"
     value = f"{speed:.2f}" if speed is not None else "—"
     lines.append(f"| [{path.stem}]({path.name}) | {r['canary']['status']} | {outcome} | {value} |")
 if controls:
-    lines.extend(["", f"Completed controls: {len(controls)}. Median throughput: {median(controls):.2f} GEMMs/s."])
+    lines.extend(["", "## Unchanged-limit controls", "",
+                  "| GPU | Completed | Minimum | Median | Maximum |",
+                  "|---|---:|---:|---:|---:|"])
+    for model, speeds in sorted(controls.items()):
+        lines.append(f"| {model} | {len(speeds)} | {min(speeds):.2f} | {median(speeds):.2f} | {max(speeds):.2f} |")
 (root / "RESULTS.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
