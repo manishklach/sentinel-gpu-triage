@@ -27,6 +27,8 @@ Repeated controls on one allocation measure within-device variability.
 | [l4-207](l4-207.json) | pass | Counter delta outside measurement interval | 579.51 | — |
 | [l4-208](l4-208.json) | pass | inconclusive | 578.79 | 48.95% |
 | [l4-301](l4-301.json) | pass | insufficient telemetry | 577.00 | 48.71% |
+| [l4-302](l4-302.json) | pass | inconclusive | 578.80 | 60.59% |
+| [l4-303](l4-303.json) | pass | insufficient telemetry | 583.33 | 29.44% |
 | [rtx3080ti-001](rtx3080ti-001.json) | pass | Insufficient Permissions | 535.53 | — |
 | [rtx3080ti-002](rtx3080ti-002.json) | pass | Control completed | 532.99 | — |
 | [rtx3080ti-003](rtx3080ti-003.json) | pass | Control completed | 530.98 | — |
@@ -54,6 +56,8 @@ Repeated controls on one allocation measure within-device variability.
 | [rtx3080ti-106](rtx3080ti-106.json) | pass | inconclusive | 529.22 | 52.04% |
 | [rtx3080ti-107](rtx3080ti-107.json) | pass | inconclusive | 528.92 | 62.71% |
 | [rtx3080ti-108](rtx3080ti-108.json) | pass | inconclusive | 527.82 | 35.78% |
+| [rtx3080ti-109](rtx3080ti-109.json) | pass | inconclusive | 528.88 | 52.06% |
+| [rtx3080ti-110](rtx3080ti-110.json) | pass | inconclusive | 529.07 | 62.70% |
 | [rtx3090-baseline](rtx3090-baseline.json) | pass | Enforced limit changed within a phase | — | — |
 | [rtx3090-first](rtx3090-first.json) | pass | Enforced limit changed within a phase | — | — |
 
@@ -70,5 +74,5 @@ Only completed three-phase acquisitions enter this table. The ground truth is an
 
 | GPU | Completed | Insufficient telemetry | Attributed to cap | Median throughput loss |
 |---|---:|---:|---:|---:|
-| NVIDIA GeForce RTX 3080 Ti | 8 | 0 | 0 | 52.05% |
-| NVIDIA L4 | 6 | 1 | 0 | 48.85% |
+| NVIDIA GeForce RTX 3080 Ti | 10 | 0 | 0 | 52.06% |
+| NVIDIA L4 | 8 | 2 | 0 | 48.85% |
