@@ -1,4 +1,6 @@
 import json
+from contextlib import ExitStack
+from types import SimpleNamespace
 from pathlib import Path
 import tempfile
 import unittest
@@ -12,6 +14,43 @@ ROOT = Path(__file__).parent
 
 
 class TriageTests(unittest.TestCase):
+    def test_controlled_intervention_orchestration(self):
+        limit = 72
+        writes = []
+        def set_limit(device, watts):
+            nonlocal limit
+            limit = watts
+            writes.append(watts)
+
+        def measure(device, seconds, step, evidence, **options):
+            limited = limit == 50
+            samples = [{"t": t, "cap_us": t * (700000 if limited else 20000),
+                        "limit_w": limit, "clock_mhz": 1400 if limited else 1800}
+                       for t in (0, 1)]
+            return experiment.summarize(samples, 76 if limited else 100, 1)
+
+        packet = {"source": "synthetic", "phases": {}}
+        args = SimpleNamespace(device="0", control=False, cap_watts=50, seconds=1, pace_ms=None)
+        library = experiment.native.library
+        cuda = SimpleNamespace(triage_workload_open=lambda: None, triage_workload_close=lambda: None)
+        with ExitStack() as stack:
+            stack.enter_context(patch.dict("os.environ"))
+            stack.enter_context(patch("experiment.query", return_value={"status": "observed"}))
+            stack.enter_context(patch("experiment.reading", side_effect=lambda device, field:
+                {"uuid": "GPU-simulated", "power.limit": limit, "power.min_limit": 40}[field]))
+            stack.enter_context(patch("experiment.set_limit", side_effect=set_limit))
+            stack.enter_context(patch("experiment.sample"))
+            stack.enter_context(patch("experiment.canary", return_value={"status": "pass"}))
+            stack.enter_context(patch("experiment.measure", side_effect=measure))
+            stack.enter_context(patch("bindings.library", side_effect=lambda k: cuda if k == "cuda" else library(k)))
+            experiment.run(args, packet, lambda: None)
+        self.assertEqual(writes, [50, 72])
+        self.assertEqual(list(packet["phases"]), ["baseline", "capped", "restored"])
+        self.assertEqual(packet["restoration"], "verified")
+        self.assertEqual(packet["status"], "complete")
+        self.assertEqual(packet["diagnosis"], {"finding": "power-cap slowdown supported",
+                                              "throughput_loss_percent": 24.0})
+
     def test_partial_and_control_replay(self):
         for record in ({"status": "incomplete", "phases": {}},
                        {"kind": "unchanged-limit control", "phase": {"throughput": 2}},
