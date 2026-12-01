@@ -3,10 +3,22 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from components import collect, hardware_snapshot, parse_disk, parse_net, parse_stat, sampling
+from components import collect, hardware_snapshot, load_average, parse_disk, parse_net, parse_stat, protocols, sampling
 
 
 class ComponentTests(unittest.TestCase):
+    def test_load_protocols_and_frequency_residency(self):
+        load = load_average("1.25 0.80 0.40 3/70 401")
+        self.assertEqual((load["load_1m"], load["runnable_entities"]), (1.25, 3))
+        self.assertEqual(protocols("Tcp: InSegs RetransSegs\nTcp: 12 0")["Tcp"]["RetransSegs"], 0)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / "devices/system/cpu/cpufreq/policy0/stats/time_in_state"
+            path.parent.mkdir(parents=True)
+            path.write_text("1200000 20\n2400000 40\n")
+            self.assertEqual(hardware_snapshot(root)["cpufreq"]["fields"]
+                             [str(path.relative_to(root))]["values"], path.read_text().strip())
+
     def test_counter_layouts(self):
         cpu = parse_stat("cpu 1 2 3 4 5 6 7 8 9 10\nprocs_blocked 0")
         self.assertEqual(cpu["cpu"]["iowait"], 5)

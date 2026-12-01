@@ -50,6 +50,20 @@ def counters(raw):
             (line.split() for line in raw.splitlines())}
 
 
+def protocols(raw):
+    lines = raw.splitlines()
+    result = {}
+    if len(lines) % 2:
+        raise ValueError("Incomplete network protocol record")
+    for i in range(0, len(lines), 2):
+        name, *keys = lines[i].split()
+        group, *values = lines[i + 1].split()
+        if name != group or len(keys) != len(values):
+            raise ValueError("Protocol counter layout changed")
+        result[name.rstrip(":")] = dict(zip(keys, map(int, values)))
+    return result
+
+
 def read(path, parse):
     try:
         return {"status": "observed", "values": parse(path.read_text())}
@@ -75,10 +89,20 @@ def local_cgroup(proc=Path("/proc"), root=Path("/sys/fs/cgroup")):
     return None
 
 
+def load_average(raw):
+    one, five, fifteen, tasks, *_ = raw.split()
+    runnable, total = tasks.split("/")
+    return {"load_1m": float(one), "load_5m": float(five), "load_15m": float(fifteen),
+            "runnable_entities": int(runnable), "total_entities": int(total)}
+
+
 def collect(proc=Path("/proc"), cgroup=None, output_dir=Path(".")):
     specs = {"cpu_ticks": ("stat", parse_stat), "net": ("net/dev", parse_net),
              "block": ("diskstats", parse_disk), "vm": ("vmstat", counters),
-             "meminfo": ("meminfo", counters)}
+             "meminfo": ("meminfo", counters), "ip_tcp_udp": ("net/snmp", protocols),
+             "tcp_ip_extended": ("net/netstat", protocols), "socket_usage": ("net/sockstat", str.strip),
+             "socket_usage_v6": ("net/sockstat6", str.strip), "softirq": ("softirqs", str.strip),
+             "scheduler_load": ("loadavg", load_average), "buddyinfo": ("buddyinfo", str.strip)}
     for resource in ("cpu", "memory", "io"):
         specs[f"{resource}_pressure"] = (f"pressure/{resource}", str.strip)
     start = time.monotonic()
@@ -101,6 +125,7 @@ def collect(proc=Path("/proc"), cgroup=None, output_dir=Path(".")):
 
 
 def hardware_snapshot(root=Path("/sys")):
+    started = time.monotonic()
     patterns = {
         "rdma": ["class/infiniband/*/ports/*/counters/*", "class/infiniband/*/ports/*/state",
                  "class/infiniband/*/ports/*/rate"],
@@ -112,10 +137,28 @@ def hardware_snapshot(root=Path("/sys")):
                  ("current_link_speed", "current_link_width", "max_link_speed", "max_link_width",
                   "aer_dev_correctable", "aer_dev_nonfatal", "aer_dev_fatal")],
     }
-    result = {}
+    base = "devices/system/cpu"
+    patterns.update({
+        "cpufreq": [f"{base}/cpufreq/policy*/{field}" for field in
+                    ("affected_cpus", "scaling_driver", "scaling_governor", "scaling_cur_freq",
+                     "cpuinfo_cur_freq", "scaling_min_freq", "scaling_max_freq", "cpuinfo_min_freq",
+                     "cpuinfo_max_freq", "stats/time_in_state", "stats/total_trans")],
+        "cpuidle": [f"{base}/cpu*/cpuidle/state*/{f}" for f in ("name", "usage", "time", "latency", "disable")],
+        "cpu_topology": [f"{base}/{f}" for f in ("online", "offline", "possible", "present")] +
+                        [f"{base}/cpu*/topology/{f}" for f in ("physical_package_id", "core_id", "thread_siblings_list")],
+        "numa": [f"devices/system/node/node*/{f}" for f in ("numastat", "vmstat", "meminfo", "cpulist")],
+        "hugepages": [f"kernel/mm/hugepages/hugepages-*/{f}" for f in
+                      ("nr_hugepages", "free_hugepages", "resv_hugepages", "surplus_hugepages")],
+        "thermal_zones": [f"class/thermal/thermal_zone*/{f}" for f in ("type", "temp", "trip_point_*_temp")],
+        "powercap": [f"class/powercap/*/{f}" for f in ("name", "energy_uj", "max_energy_range_uj")],
+        "block_queue": [f"block/*/queue/{f}" for f in ("logical_block_size", "physical_block_size",
+                        "rotational", "nr_requests", "scheduler", "read_ahead_kb")],
+    })
+    result = {"utc": datetime.now(timezone.utc).isoformat(), "t": started}
     for family, globs in patterns.items():
         values = {str(p.relative_to(root)): read(p, str.strip) for g in globs for p in root.glob(g)}
         result[family] = {"status": "enumerated" if values else "no visible fields", "fields": values}
+    result["collection_s"] = time.monotonic() - started
     return result
 
 

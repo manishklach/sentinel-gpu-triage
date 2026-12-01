@@ -15,8 +15,15 @@ Before and after the workload, `*-hardware.json` stores visible sysfs attributes
 
 Use differences only for the same device and uninterrupted counter epoch. A counter decrease, disappearing device, hidden field or inaccessible source leaves a gap. Hardware snapshots bracket the workload and cannot establish the time of a transient event. The timeline provides context for triage; the existing power-cap classifier does not infer host fault causes from these counters.
 
+### Workload and load monitoring
+
+The generic `host.py` entry point records two streams. The fast `components.jsonl` stream includes one-, five- and fifteen-minute Linux load averages, runnable/total scheduling entities, per-CPU mode ticks, blocked tasks, per-CPU soft interrupts, IP/TCP/UDP counters, socket usage, buddy allocator free blocks by order, all visible vmstat and meminfo fields, and per-block-device I/O counters. Load averages smooth runnable and uninterruptible work; a short stress test can consume a core before the one-minute average moves appreciably.
+
+The slower `sysfs.jsonl` stream samples before/after and at the configured interval, with UTC, monotonic time, and collection duration. It records CPU topology and online masks, cpufreq policies and governor, current and permitted frequencies (kHz), frequency residency and transitions, cpuidle usage/residency, per-node NUMA memory and page statistics, huge-page pools, block queue configuration, PCIe links and AER counters, hwmon and thermal-zone temperatures, exposed powercap energy counters, and RDMA ports. Files retain their kernel names and original values. A guest may expose CPU time and load while hiding physical clock residency and sensors. An empty family is recorded as such. The catalog selects documented read-only metrics; unrestricted traversal of sysfs would also encounter configuration and device-control interfaces.
+
 ### Source manuals
 
+- [CPU frequency policies](https://docs.kernel.org/admin-guide/pm/cpufreq.html), [frequency statistics](https://docs.kernel.org/cpu-freq/cpufreq-stats.html) and [CPU idle states](https://docs.kernel.org/admin-guide/pm/cpuidle.html)
 - [Linux procfs](https://docs.kernel.org/filesystems/proc.html) and [pressure stall information](https://docs.kernel.org/accounting/psi.html)
 - [Network interface statistics](https://docs.kernel.org/networking/statistics.html) and [disk statistics](https://docs.kernel.org/admin-guide/iostats.html)
 - [Cgroup v2 controllers](https://docs.kernel.org/admin-guide/cgroup-v2.html) and [hardware monitoring attributes](https://docs.kernel.org/hwmon/sysfs-interface.html)

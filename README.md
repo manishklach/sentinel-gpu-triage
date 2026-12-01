@@ -16,6 +16,17 @@ Twenty completed software-paced trials tested whether a deliberately slowed work
 
 ## Implementation
 
+### Monitor a Linux workload
+
+Use the shared collector on bare metal, VMs or containers. It needs Python 3.9+ and runs independently of CUDA and cloud credentials. Choose a time window for an existing service, or bracket a real command with before, during and after samples. The command form propagates the workload exit code.
+
+~~~sh
+python3 host.py --seconds 60 --output service-window
+python3 host.py --interval 1 --sysfs-interval 3 --label mixed-load --output load-trace -- python3 examples/mixed_load.py
+~~~
+
+The mixed workload hashes 32 MiB of resident memory, synchronizes temporary-file writes and transfers data over TCP loopback. Substitute your application to measure production-like behavior. The Sydney idle run was a deployment smoke test.
+
 ### EC2 CPU-only collection
 
 On an existing Linux EC2 instance, run the following from the checkout with Python 3.9+. No GPU, CUDA build, AWS CLI or IAM role is required for guest sampling.
