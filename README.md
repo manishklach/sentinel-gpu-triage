@@ -43,9 +43,17 @@ Each new experiment writes a sibling `<packet>.machine-logs/` directory. Export 
 
 **Field notes:** [The GPU ran 61% slower. Its clock went up.](docs/blog/when-a-gpu-slows-down.md) A measured L4 slowdown, two timing clocks, and the evidence behind SENTINEL's first 56 hardware packets.
 
-The public archive contains 56 live packets from RTX 3090, RTX 3080 Ti and L4 runs. All 56 passed the 1,024-element integer check and the offline evidence audit. An earlier RTX 3070 smoke test also passed and is documented separately. [Results](results/RESULTS.md) · [Trial method](results/METHOD.md)
+The first campaign collected 56 live packets from RTX 3090, RTX 3080 Ti and L4 runs. All 56 passed the 1,024-element integer check and the offline evidence audit. An earlier RTX 3070 smoke test also passed and is documented separately. [Results](results/RESULTS.md) · [Trial method](results/METHOD.md)
 
 Twenty completed software-paced trials tested whether a deliberately slowed workload would trigger a power-cap diagnosis. Zero triggered one. Three L4 trials had insufficient counter telemetry for attribution. Eighteen unchanged-limit controls on the RTX 3080 Ti had a median throughput of 528.96 GEMMs/s. Four on the L4 had a median of 577.77 GEMMs/s.
+
+### H200 and B300 under load
+
+The H200 control sustained **5,467.71 GEMMs/s at a 700 W enforced limit**. The B300 SXM6 PC control sustained **12,218.60 GEMMs/s at 1,100 W**. Both used a ten-second 4096-square FP16 GEMM phase. All four new packets passed the integer canary and offline replay, bringing the two campaigns to 60 audited packets.
+
+![Measured increase in the software power-capping counter on H200 and B300](docs/blog/h200-b300-cap-counter.png)
+
+The H200 counter advanced throughout most of its baseline. Both drivers denied the requested lower limits (490 W and 770 W), and read-back verified the originals. Without throughput under the lower limit, SENTINEL could not measure the slowdown caused by that change. The archives include 48 Linux component samples plus GPU diagnostics, topology, NVLink output and collection-status manifests. [Clock traces and interpretation](docs/blog/when-a-gpu-slows-down.md#h200-and-b300-under-the-original-power-limits) · [Download the evidence](results/h200-b300-2026-12-01/README.md)
 
 **Resume point.** Positive power-cap attribution on hardware is still open. The RTX 3090 trials encountered changing enforced limits during baseline. The RTX 3080 Ti and L4 containers denied the cap write and verified the original limit. Resume on an exclusively assigned GPU whose operator permits changing the power limit. Capture one baseline, capped and restored packet, verify the original setting, then replay the diagnosis against the raw evidence.
 

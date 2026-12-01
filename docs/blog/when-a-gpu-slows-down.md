@@ -60,6 +60,25 @@ On the RTX 3080 Ti we requested 245 W from a 350 W configuration. On the L4 we r
 
 The next decisive run needs an exclusively assigned GPU with authorized power-limit control. Record a stable baseline, apply and read back the lower setting, measure the capped interval, restore and verify the original setting, then measure recovery. That would put a real positive example beside the negative controls and expose which gates pass or fail. Until then, sensitivity to real power-cap slowdowns remains unmeasured.
 
+## H200 and B300 under the original power limits
+
+On December 1, SENTINEL collected four more packets. Each device ran an unchanged-limit control and a separate intervention attempt. Each baseline timed ten seconds of 4096-square FP16 GEMMs and recorded 20 GPU samples. The four packets also contain 48 Linux component samples across their acquisition windows. All four passed the 1,024-element integer canary and offline replay.
+
+| Device | Original → requested | Control GEMMs/s | Intervention baseline GEMMs/s | Control mean SM clock | Control power-cap time fraction |
+|---|---:|---:|---:|---:|---:|
+| H200 | 700 → 490 W | 5,467.71 | 5,474.19 | 1,784.25 MHz | 99.75% |
+| B300 SXM6 PC | 1,100 → 770 W | 12,218.60 | 12,214.44 | 2,032 MHz | 0.00% |
+
+![H200 and B300 SM clock samples over elapsed time in both baselines](h200-b300-sm-clock.png)
+
+Each line starts at the first sample of its own run. The B300 clock traces overlap at 2,032 MHz. The machines ran different container images and CUDA stacks, so the throughput difference alone cannot isolate an architecture effect.
+
+![Cumulative software power-capping time rose on H200 and remained flat on B300 in both baselines](h200-b300-cap-counter.png)
+
+The second graph subtracts the initial cumulative counter from each reading and converts nanoseconds to seconds. On H200 the counter advanced for nearly the entire baseline. B300 recorded zero increase. The H200 thus supplies evidence that the driver reported power capping at the original limit. The counter cannot tell us how many GEMMs the device would have completed at a different setting.
+
+Both attempts to lower the limit returned `Insufficient Permissions`. The experiment stopped after baseline and verified the original limit by read-back. Neither packet contains a capped workload phase or a recovery throughput measurement. The effect of lowering either limit therefore remains unmeasured. A repeat needs write access plus read-back of the enforced limit under load, followed by a restored workload phase. [Packets, component traces and log manifests](../../results/h200-b300-2026-12-01/README.md)
+
 ## Reproduce the finding on a CPU
 
 From a Linux checkout with Python 3.9+, GNU Make and a C11 compiler:
