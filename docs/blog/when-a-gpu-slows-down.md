@@ -171,6 +171,26 @@ All four comparisons used identical benchmark and capture sources: 64 MiB peer c
 
 The B200 forward simultaneous loop issued 115,869 copies, or 7,593,590,784 KiB. Summed across the links, sender TX and receiver RX each increased by 7,593,590,783 KiB. In reverse both endpoint increases matched the copied total exactly. The one-way pattern was zero difference forward and +1 KiB at both endpoints in reverse. For comparison, the largest absolute simultaneous differences were 0 KiB on B300 and H200 and 4 KiB on A100. The counters report whole KiB, and snapshots include setup and final validation. [Transfer records, source and per-link snapshots](../../results/dual-b200-nvlink-2026-12-01/README.md)
 
+## H100 SXM under simultaneous load
+
+Two H100 SXM GPUs connected by 18 NVLinks each sustained essentially the same send rate with the peer sending as they did in isolation. The two copy loops overlapped for 12.000115 seconds. Their combined payload divided by the common wall-clock span yielded **739.09 GB/s**, 3.8% above the measured H200 aggregate.
+
+| GPU pair | One-way 0→1 / 1→0 (GB/s) | Simultaneous 0→1 / 1→0 (GB/s) | Aggregate simultaneous (GB/s) |
+|---|---:|---:|---:|
+| A100 NV12 | 256.48 / 257.86 | 251.52 / 250.46 | 501.98 |
+| H100 SXM NV18 | 368.18 / 368.76 | 369.54 / 369.55 | 739.09 |
+| H200 NV18 | 357.54 / 360.97 | 365.83 / 346.16 | 711.99 |
+| B200 NV18 | 632.94 / 634.23 | 647.98 / 648.13 | 1,296.11 |
+| B300 NV18 | 652.28 / 650.54 | 661.36 / 661.33 | 1,322.70 |
+
+![Directional throughput for five Runpod GPU pairs, split by transfer mode](five-pairs-throughput.png)
+
+Each trial used the same 64 MiB synchronized peer-copy benchmark and checked each final destination buffer byte for byte. A100 used separate placements for the two modes. Each other model used a single placement for both. Machine, link count and software stack therefore matter when comparing these single trials.
+
+![Sender TX and receiver RX counter differences from copied bytes across five pairs and two transfer modes](five-pairs-counters.png)
+
+The counter graph subtracts the application payload from each endpoint’s measured increase. Consider GPU 0 during the H100 simultaneous run. The C reader sums 18 paired link snapshots and reports 4,330,618,880 KiB transmitted and 4,330,749,951 KiB received. The 66,080 forward copies account exactly for TX. The 66,082 reverse copies account for 4,330,749,952 KiB, one KiB above RX. The reverse sender also matched its application total. In the one-way trial, the largest H100 difference was 2 KiB. The counter windows include setup and validation, and the source reports whole KiB. [H100 source, timings and per-link snapshots](../../results/dual-h100-nvlink-2026-12-01/README.md)
+
 ## Reproduce the finding on a CPU
 
 From a Linux checkout with Python 3.9+, GNU Make and a C11 compiler:

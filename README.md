@@ -95,6 +95,21 @@ The B200 pair sustained **1,296.11 GB/s aggregate** with both GPUs sending, 2.0%
 
 [Four-way throughput and TX/RX counter graphs](docs/blog/when-a-gpu-slows-down.md#where-the-b200-pair-landed) · [B200 trial report and telemetry](results/dual-b200-nvlink-2026-12-01/README.md)
 
+### Dual H100 SXM and the five-pair NVLink comparison
+
+The H100 SXM pair sustained **739.09 GB/s aggregate**, with each GPU sending about 369.55 GB/s while receiving from its peer. The one-way rates were 368.18 and 368.76 GB/s. All four final 64 MiB receive buffers passed byte comparison.
+
+![One-way and simultaneous throughput on A100, H100 SXM, H200, B200 and B300 pairs](docs/blog/five-pairs-throughput.png)
+
+To reproduce a GPU’s TX/RX totals on Linux, extract the H100 public ZIP to `/tmp/h100` and run the following from the repository root. The C11 reader compares snapshots for the same device and returns the link count and cumulative TX/RX increases in KiB.
+
+~~~sh
+make build/nvlink-delta
+build/nvlink-delta /tmp/h100/duplex/0/before-nvlink-payload-kib.log /tmp/h100/duplex/0/after-nvlink-payload-kib.log
+~~~
+
+[Five-pair graphs and interpretation](docs/blog/when-a-gpu-slows-down.md#h100-sxm-under-simultaneous-load) · [H100 SXM trial report and telemetry](results/dual-h100-nvlink-2026-12-01/README.md)
+
 ## Implementation
 
 ### Monitor a Linux workload

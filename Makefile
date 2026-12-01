@@ -33,3 +33,6 @@ $(BUILD)/libtriage_nvml.so: native/telemetry.c | $(BUILD)
 
 $(BUILD)/libtriage_cuda.so: native/canary.cu $(BUILD)/workload.o
 	$(NVCC) $(CUDA_FLAGS) -Xcompiler -fPIC -shared $^ -lcublas -o $@
+
+$(BUILD)/nvlink-delta: native/nvlink_delta.c | $(BUILD)
+	$(CC) -std=c11 $(CFLAGS) $< -o $@
