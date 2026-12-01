@@ -1,0 +1,44 @@
+# SENTINEL v1 incident-triage specification
+
+## Operator decision
+
+An operator investigating poor throughput needs to decide whether a configured power limit explains the behavior and whether a small known-answer calculation merits further investigation. The deliverable is a portable JSON incident packet for a single physical NVIDIA GPU. Useful evidence includes a negative or inconclusive result.
+
+## Inputs and boundaries
+
+The live runner takes one physical GPU selector, a lower limit in watts, seconds per phase, and a fresh output path. It targets exclusive-use Linux systems with one full GPU visible to the CUDA runtime (the runner sets CUDA_VISIBLE_DEVICES before loading the CUDA library). The operator controls pod provisioning and the choice of an idle interval. Predictions of future failure and automatic scheduler actions belong to a later labeled trial.
+
+## Evidence collection
+
+1. Probe identity, driver, board power draw, enforced limit, SM clock and the software power-cap counter independently. Preserve each observed value, including zero, or its unavailability reason. Both paths use the C NVML adapter. Power readings use watts, clock readings use MHz, and the cumulative power-policy counter is converted from nanoseconds to microseconds. Each diagnosis retains its sampled evidence.
+2. Resolve the physical UUID and restrict CUDA visibility to that UUID. Run an int64 kernel sequence computing x² + 3 for integers 0 through 1023. Copy results to the CPU and compare every element with the Python reference. Store both arrays. Stop the experiment on a mismatch. Coverage is limited to this operation, allocation and execution.
+3. Read the configured and minimum limits. Check that the target is within range. Preflight time-counter visibility. Allocate a fixed pair of 4096-square FP16 matrices (input reused for both operands, separate output). Perform eight warm-up iterations per phase. Count completed, synchronized matrix multiplications per monotonic second.
+4. Run baseline, capped and restored phases. Sample clocks, enforced power limit and cumulative software power-capping duration concurrently with the workload. Preserve raw timestamps and readings. Use a stable limit per phase. Rates use counter microseconds divided by elapsed microseconds between the first and last telemetry samples. Reject counter decreases, invalid time spans and impossible fractions. The mean clock is an arithmetic mean of sampled clocks.
+5. Persist baseline and original settings before the write. Restore the configured limit in a finally block and verify it by reading it back. A pending restoration in the packet calls for an operator check. Sampling uses a local advisory lock for the power experiment. Separate containers require exclusive assignment at the host level.
+
+## Decision rule
+
+Report a supported power-cap slowdown when capped throughput falls at least 5%, the measured limit and mean clock both decrease, the throttled fraction rises, the restored limit matches baseline, and restored throughput lands within ±5% of baseline. All comparisons use the same run. Otherwise the finding is inconclusive. Invalid or incomplete live evidence produces an incomplete packet. The 5% cutoffs are initial engineering choices pending noise measurements on hardware.
+
+## Packet contract
+
+| Field | Meaning |
+|---|---|
+| schema_version, source, started_utc, updated_utc | Format version, provenance and UTC timestamps |
+| gpu, probe | Physical device, per-field observations and driver version when available |
+| workload, phases | Workload description and completed phase records |
+| samples | Per-phase monotonic timestamps in seconds, cap counter in microseconds, clock in MHz and limit in watts |
+| iterations, elapsed_s, throughput | Completed work, timed wall interval and iterations per second |
+| canary | Test identity, status, execution device and exact answer arrays when available |
+| original_limit_w, requested_limit_w, restoration | Recovery information and verified or pending restoration |
+| status, error, diagnosis | Completion state, failure detail if applicable, finding and percentage loss on completion |
+
+Packet updates replace a same-directory temporary file. Replays recompute the triage rule from the three stored phase summaries. The operator can inspect individual samples to audit those summaries. The standalone synthetic fixture is a minimal replay input.
+
+## Acceptance and validation
+
+Local tests cover observed zero vs missing data, synthetic answer mismatch, microsecond conversion, counter resets, recovery boundaries, restoration after a workload exception, and partial-packet behavior without a driver. The replay fixture exercises a positive finding. Live acceptance requires an actual GPU run showing a consistent UUID, a passing known-answer check, raw samples across three workload phases, verified restoration and repeatable throughput. Repeat the unchanged baseline workload to estimate natural variation before calibrating the threshold. Record driver, device and unsupported signals for every tested deployment.
+
+The operator trial should compare time to diagnosis and choice of action with and without the packet on previously resolved incidents. Any future prediction or quarantine trial needs independently labeled failures, measured lead time, missed incidents and healthy devices that would have been removed.
+
+NVIDIA documents the clock-event counter units and power-management readings in the [nvidia-smi reference](https://docs.nvidia.com/deploy/nvidia-smi/index.html).

@@ -1,0 +1,175 @@
+"""Controlled single-GPU triage experiment. Intended for an exclusive Linux GPU."""
+import argparse
+from contextlib import contextmanager
+import json
+import math
+import os
+from pathlib import Path
+import signal
+import tempfile
+import threading
+import time
+from datetime import datetime, timezone
+import bindings as native
+
+from sentinel import FIELDS, canary, diagnose, query
+
+
+def utc():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def set_limit(device, watts):
+    native.checked(native.library("nvml").triage_set_limit(device.encode(), round(watts * 1000)))
+
+
+def reading(device, field):
+    result = query(device, field)
+    if result["status"] != "observed":
+        raise RuntimeError(f"{field}: {result['reason']}")
+    return result["value"]
+
+
+def sample(device):
+    start = time.monotonic()
+    cap_us = float(reading(device, FIELDS[-1]))
+    timestamp = (start + time.monotonic()) / 2
+    return {"t": timestamp, "cap_us": cap_us,
+            "clock_mhz": float(reading(device, "clocks.current.sm")),
+            "limit_w": float(reading(device, "enforced.power.limit"))}
+
+
+def summarize(samples, iterations, elapsed):
+    data = native.rows(samples, ("t", "cap_us", "limit_w", "clock_mhz"))
+    result = native.Row()
+    error = native.library("core").triage_phase(data, len(data), iterations, elapsed, result)
+    if error:
+        raise ValueError(error.decode())
+    return dict(zip(native.PHASE, result), elapsed_s=elapsed, iterations=iterations, samples=samples)
+
+
+def measure(device, seconds, step):
+    for _ in range(8):
+        step()
+    samples = []
+    failures = []
+    stop = threading.Event()
+
+    def monitor():
+        try:
+            while not stop.is_set():
+                samples.append(sample(device))
+                stop.wait(0.5)
+        except Exception as exc:
+            failures.append(exc)
+
+    collector = threading.Thread(target=monitor)
+    start = time.monotonic()
+    collector.start()
+    iterations = 0
+    try:
+        while time.monotonic() - start < seconds and not failures:
+            step()
+            iterations += 1
+        elapsed = time.monotonic() - start
+    finally:
+        stop.set()
+        collector.join()
+    if failures:
+        raise failures[0]
+    return summarize(samples, iterations, elapsed)
+
+
+@contextmanager
+def temporary_cap(device, watts, original, packet, save):
+    packet["restoration"] = "pending"
+    save()
+    try:
+        set_limit(device, watts)
+        yield
+    finally:
+        if float(reading(device, "power.limit")) != original:
+            set_limit(device, original)
+        if float(reading(device, "power.limit")) != original:
+            raise RuntimeError("Original configured power limit could not be verified")
+        packet["restoration"] = "verified"
+        save()
+
+
+def run(args, packet, save):
+    packet["probe"] = {field: query(args.device, field) for field in FIELDS}
+    device = reading(args.device, "uuid")
+    if not device.startswith("GPU-"):
+        raise ValueError("A full physical GPU UUID is required")
+    packet["gpu"] = device
+    os.environ["CUDA_VISIBLE_DEVICES"] = device
+    packet["canary"] = canary(0)
+    save()
+    if packet["canary"]["status"] != "pass":
+        raise ValueError("Integer correctness check failed; inspect the mismatch")
+    import fcntl
+    with (Path(tempfile.gettempdir()) / f"sentinel-{device}.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        original = float(reading(device, "power.limit"))
+        minimum = float(reading(device, "power.min_limit"))
+        if not minimum <= args.cap_watts < original:
+            raise ValueError(f"Choose a cap from {minimum} W up to but below {original} W")
+        sample(device)
+        packet.update(original_limit_w=original, requested_limit_w=args.cap_watts)
+        cuda = native.library("cuda")
+        native.checked(cuda.triage_workload_open())
+
+        def step():
+            native.checked(cuda.triage_workload_step())
+
+        def phase(name):
+            packet["phases"][name] = measure(device, args.seconds, step)
+            save()
+
+        try:
+            phase("baseline")
+            with temporary_cap(device, args.cap_watts, original, packet, save):
+                phase("capped")
+            phase("restored")
+        finally:
+            cuda.triage_workload_close()
+    packet["diagnosis"] = diagnose(packet["phases"])
+    packet["status"] = "complete"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--device", default="0")
+    parser.add_argument("--cap-watts", type=float, required=True)
+    parser.add_argument("--seconds", type=int, default=20)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    if args.seconds < 5 or not math.isfinite(args.cap_watts) or args.cap_watts <= 0:
+        parser.error("Use at least 5 seconds per phase and a positive finite cap")
+    with args.output.open("x") as file:
+        file.write("{}\n")
+    packet = {"schema_version": 1, "source": "live", "started_utc": utc(),
+              "status": "incomplete", "workload": "4096-square FP16 GEMM, iterations/s",
+              "phases": {}, "canary": {"status": "not run"}}
+
+    def save():
+        packet["updated_utc"] = utc()
+        with tempfile.NamedTemporaryFile("w", dir=args.output.parent, delete=False) as f:
+            json.dump(packet, f, indent=2, allow_nan=False)
+        os.replace(f.name, args.output)
+
+    def interrupt(signum, frame):
+        raise KeyboardInterrupt(f"signal {signum}")
+
+    signal.signal(signal.SIGTERM, interrupt)
+    try:
+        run(args, packet, save)
+    except (Exception, KeyboardInterrupt) as exc:
+        packet["error"] = str(exc) or type(exc).__name__
+    save()
+    print(f"{packet['status']}: {args.output}", packet.get("error", ""))
+    return int(packet["status"] != "complete")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

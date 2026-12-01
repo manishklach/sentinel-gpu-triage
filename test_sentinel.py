@@ -1,0 +1,68 @@
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import experiment
+import sentinel
+
+
+ROOT = Path(__file__).parent
+
+
+class TriageTests(unittest.TestCase):
+    def setUp(self):
+        self.phases = json.loads((ROOT / "examples/power-cap.json").read_text())["phases"]
+
+    def test_recovery_threshold(self):
+        for restored, finding in [(95, "power-cap slowdown supported"), (94, "inconclusive")]:
+            self.phases["restored"]["throughput"] = restored
+            self.assertEqual(sentinel.diagnose(self.phases)["finding"], finding)
+
+    def test_reset_rejected(self):
+        samples = [dict(t=0, cap_us=900, limit_w=70, clock_mhz=1000),
+                   dict(t=1, cap_us=10, limit_w=70, clock_mhz=1000)]
+        with self.assertRaisesRegex(ValueError, "discontinuity"):
+            experiment.summarize(samples, 50, 1)
+
+    def test_duration_units(self):
+        samples = [dict(t=0, cap_us=100, limit_w=70, clock_mhz=1000),
+                   dict(t=1, cap_us=250100, limit_w=70, clock_mhz=1200)]
+        row = experiment.summarize(samples, 50, 2)
+        self.assertEqual((row["throughput"], row["throttle_fraction"], row["sm_clock_mhz"]),
+                         (25, 0.25, 1100))
+
+    def test_injected_wrong_answer(self):
+        observed = [i * i + 3 for i in range(1024)]
+        self.assertEqual(sentinel.check_answers(observed)["status"], "pass")
+        observed[10] += 1
+        result = sentinel.check_answers(observed)
+        self.assertEqual(result["status"], "mismatch")
+        self.assertEqual(result["expected"][10], 103)
+
+    def test_restore_on_workload_failure(self):
+        packet = {}
+        with patch("experiment.set_limit") as setter, patch("experiment.reading", side_effect=["50", "72"]):
+            with self.assertRaisesRegex(RuntimeError, "workload failed"):
+                with experiment.temporary_cap("gpu", 50, 72, packet, lambda: None):
+                    raise RuntimeError("workload failed")
+        self.assertEqual(setter.call_args_list[-1].args, ("gpu", 72))
+        self.assertEqual(packet["restoration"], "verified")
+
+    def test_probe_zero_and_unavailable(self):
+        with patch("bindings.telemetry", return_value="0"):
+            self.assertEqual(sentinel.query("0", "power.draw")["status"], "observed")
+        with patch("bindings.telemetry", side_effect=RuntimeError("Not supported")):
+            self.assertEqual(sentinel.query("0", "power.draw")["status"], "unavailable")
+
+    def test_unavailable_packet(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "packet.json"
+            args = ["experiment", "--cap-watts", "50", "--output", str(output)]
+            with patch("sys.argv", args), patch("bindings.telemetry", side_effect=RuntimeError("missing")):
+                self.assertEqual(experiment.main(), 1)
+            record = json.loads(output.read_text())
+            self.assertEqual(record["status"], "incomplete")
+            self.assertEqual(record["probe"]["uuid"]["status"], "unavailable")
+            self.assertNotIn("diagnosis", record)

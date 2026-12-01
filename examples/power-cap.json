@@ -1,0 +1,11 @@
+{
+  "source": "synthetic fixture",
+  "gpu": "demo-0",
+  "workload": "fixed batch, samples per second",
+  "phases": {
+    "baseline": {"throughput": 100, "limit_w": 72, "sm_clock_mhz": 1800, "throttle_fraction": 0.02},
+    "capped": {"throughput": 76, "limit_w": 50, "sm_clock_mhz": 1400, "throttle_fraction": 0.71},
+    "restored": {"throughput": 99, "limit_w": 72, "sm_clock_mhz": 1780, "throttle_fraction": 0.03}
+  },
+  "canary": {"status": "not run"}
+}

@@ -1,0 +1,45 @@
+# SENTINEL
+
+SENTINEL helps a GPU operator investigate a slowdown. A controlled experiment runs the same workload at the original power limit, at a lower limit, and after restoration. Its JSON incident report includes the evidence behind the diagnosis and the outcome of a separate integer correctness test.
+
+## Implementation
+
+The C libraries in [native](native/) query NVML, change power limits, validate telemetry intervals, calculate phase summaries, apply the diagnostic rule, and drive cuBLAS through its C API. A CUDA C kernel calculates the known answers on the device. Python handles argument parsing, phase scheduling, restoration, and JSON persistence through standard-library ctypes bindings.
+
+## Build and try the CPU replay
+
+On Linux or Ubuntu under WSL, install a C11 compiler, GNU Make and Python 3.9 or newer. From the repository root:
+
+~~~sh
+make test
+python3 sentinel.py report examples/power-cap.json
+~~~
+
+The example is synthetic. It yields 24% throughput loss at the lower limit and recovery to 99% of baseline. The replay and unit tests run on CPU. GPU code builds separately.
+
+## Run on a GPU
+
+Use an idle, exclusively assigned physical NVIDIA GPU on Linux. Use a CUDA development image with nvcc, cuBLAS, NVML headers, a compatible host driver, and permission to change the GPU power limit. The build defaults to /usr/local/cuda. Set CUDA_HOME for another toolkit prefix and CUDA_FLAGS if your GPU requires a specific nvcc architecture target. Some rented containers provide read-only access.
+
+~~~sh
+make gpu
+nvidia-smi --query-gpu=index,uuid,power.min_limit,power.limit --format=csv
+python3 sentinel.py probe --device 0
+python3 sentinel.py canary --device 0
+~~~
+
+The standalone canary uses a CUDA-visible index. The experiment accepts an nvidia-smi index or full GPU UUID and binds CUDA to that UUID. Run one experiment at a time on the assigned GPU. The following example uses 50 W. Choose a value in the reported range and below the current limit for your device.
+
+~~~sh
+python3 experiment.py --device 0 --cap-watts 50 --seconds 20 --output incident-001.json
+~~~
+
+The output path must be new. Keep it on persistent storage or export it before releasing the pod. A complete run exits zero even if the diagnosis is inconclusive. An incomplete experiment exits nonzero and records the error and available evidence. A standalone canary exits nonzero for a mismatch or an unavailable test. Replay a completed packet with `python3 sentinel.py report incident-001.json`.
+
+## Read the incident
+
+Start with `status`, `error`, and `restoration`, then inspect `canary.status` and `diagnosis`. Compare each phase's throughput, enforced limit, mean clock and throttled fraction. If recovery fails, investigate workload variability or other constraints before attributing the slowdown. A correctness mismatch warrants an independent retest and preservation of both answer arrays.
+
+If a run is forcibly killed while restoration is pending, compare the current limit against `original_limit_w` and restore it on the recorded GPU UUID using `nvidia-smi -i GPU-... -pl ORIGINAL_WATTS`. A denied cap write, unavailable counter, or driver error produces an incomplete experiment. Keep the packet for debugging.
+
+The [v1 specification](SPEC.md) defines the measurement model, provisional thresholds, acceptance tests, and remaining hardware validation.
