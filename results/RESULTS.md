@@ -20,6 +20,12 @@ Repeated controls on one allocation measure within-device variability.
 | [l4-105](l4-105.json) | pass | inconclusive | 578.74 | 29.12% |
 | [l4-201](l4-201.json) | pass | Counter delta outside measurement interval | 571.18 | — |
 | [l4-202](l4-202.json) | pass | inconclusive | 578.68 | 48.86% |
+| [l4-203](l4-203.json) | pass | Counter delta outside measurement interval | 576.29 | — |
+| [l4-204](l4-204.json) | pass | Counter delta outside measurement interval | 575.87 | — |
+| [l4-205](l4-205.json) | pass | inconclusive | 578.49 | 48.84% |
+| [l4-206](l4-206.json) | pass | Counter delta outside measurement interval | 575.70 | — |
+| [l4-207](l4-207.json) | pass | Counter delta outside measurement interval | 579.51 | — |
+| [l4-208](l4-208.json) | pass | inconclusive | 578.79 | 48.95% |
 | [rtx3080ti-001](rtx3080ti-001.json) | pass | Insufficient Permissions | 535.53 | — |
 | [rtx3080ti-002](rtx3080ti-002.json) | pass | Control completed | 532.99 | — |
 | [rtx3080ti-003](rtx3080ti-003.json) | pass | Control completed | 530.98 | — |
@@ -40,6 +46,11 @@ Repeated controls on one allocation measure within-device variability.
 | [rtx3080ti-018](rtx3080ti-018.json) | pass | Control completed | 529.08 | — |
 | [rtx3080ti-019](rtx3080ti-019.json) | pass | Control completed | 529.11 | — |
 | [rtx3080ti-101](rtx3080ti-101.json) | pass | inconclusive | 528.95 | 62.71% |
+| [rtx3080ti-102](rtx3080ti-102.json) | pass | inconclusive | 528.89 | 35.82% |
+| [rtx3080ti-103](rtx3080ti-103.json) | pass | inconclusive | 529.25 | 52.07% |
+| [rtx3080ti-104](rtx3080ti-104.json) | pass | inconclusive | 529.09 | 62.71% |
+| [rtx3080ti-105](rtx3080ti-105.json) | pass | inconclusive | 528.95 | 35.84% |
+| [rtx3080ti-106](rtx3080ti-106.json) | pass | inconclusive | 529.22 | 52.04% |
 | [rtx3090-baseline](rtx3090-baseline.json) | pass | Enforced limit changed within a phase | — | — |
 | [rtx3090-first](rtx3090-first.json) | pass | Enforced limit changed within a phase | — | — |
 
@@ -56,5 +67,5 @@ Only completed three-phase trials enter this table. The ground truth is an injec
 
 | GPU | Completed | Attributed to cap | Median throughput loss |
 |---|---:|---:|---:|
-| NVIDIA GeForce RTX 3080 Ti | 1 | 0 | 62.71% |
-| NVIDIA L4 | 3 | 0 | 48.86% |
+| NVIDIA GeForce RTX 3080 Ti | 6 | 0 | 52.05% |
+| NVIDIA L4 | 5 | 0 | 48.86% |
