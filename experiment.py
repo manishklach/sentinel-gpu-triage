@@ -35,6 +35,7 @@ def sample(device):
     cap_us = float(reading(device, FIELDS[-1]))
     timestamp = (start + time.monotonic()) / 2
     return {"t": timestamp, "cap_us": cap_us,
+            "configured_w": float(reading(device, "power.limit")),
             "clock_mhz": float(reading(device, "clocks.current.sm")),
             "limit_w": float(reading(device, "enforced.power.limit"))}
 
@@ -49,8 +50,19 @@ def summarize(samples, iterations, elapsed):
 
 
 def measure(device, seconds, step, evidence):
-    for _ in range(8):
+    warmup = evidence["warmup"] = []
+    started = time.monotonic()
+    while time.monotonic() - started < 45:
         step()
+        now = time.monotonic()
+        if warmup and now - warmup[-1]["t"] < 0.5:
+            continue
+        warmup.append(sample(device))
+        recent = warmup[-10:]
+        if now - started >= 12 and len({(r["configured_w"], r["limit_w"]) for r in recent}) == 1:
+            break
+    else:
+        raise ValueError("Power limits did not stabilize during warm-up")
     samples = evidence["samples"]
     failures = []
     stop = threading.Event()
