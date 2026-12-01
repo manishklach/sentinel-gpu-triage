@@ -36,3 +36,15 @@ $(BUILD)/libtriage_cuda.so: native/canary.cu $(BUILD)/workload.o
 
 $(BUILD)/nvlink-delta: native/nvlink_delta.c | $(BUILD)
 	$(CC) -std=c11 $(CFLAGS) $< -o $@
+
+ROCM_HOME ?= /opt/rocm
+HIP_HOME ?= $(ROCM_HOME)
+HIP_LIBDIR ?= $(HIP_HOME)/lib
+.PHONY: amd
+amd: $(BUILD)/amd-probe $(BUILD)/hip-peer
+
+$(BUILD)/amd-probe: native/amd_probe.c | $(BUILD)
+	$(CC) -std=gnu11 $(CFLAGS) -I$(ROCM_HOME)/include $< -L$(ROCM_HOME)/lib -lamd_smi -o $@
+
+$(BUILD)/hip-peer: native/hip_peer.c | $(BUILD)
+	$(CC) -std=gnu11 $(CFLAGS) -D__HIP_PLATFORM_AMD__ -I$(HIP_HOME)/include $< -L$(HIP_LIBDIR) -lamdhip64 -pthread -o $@

@@ -22,3 +22,9 @@ SENTINEL v0.4.0 has hardware evidence for CUDA peer-copy throughput, NVLink payl
 ## Incident replay and fault tolerance
 
 Keep Xid 92 (high single-bit ECC rate), 94 (contained memory error) and 95 (uncontained memory error) in the memory event family. Preserve the affected GPU, application exit, restart or reset observation, time until successful work resumes and post-recovery canary result. Where a tenant cannot see kernel events, mark host-event coverage unavailable. For AMD, retain native RAS block and severity alongside the workload outcome. Use synthetic event sequences to validate the timeline parser and reserve hardware fault-tolerance claims for observed incidents with complete recovery evidence. [NVIDIA Xid catalog](https://docs.nvidia.com/deploy/xid-errors/latest/analyzing-xid-catalog.html)
+
+## AMD Instinct peer trial
+
+Build the two host-side C executables with `make amd host` in a Linux ROCm development environment with AMD SMI headers and libraries. Configure `ROCM_HOME`, `HIP_HOME` and `HIP_LIBDIR` for a nonstandard layout. On a dual Instinct placement, run `python3 amd_peer.py /tmp/instinct-trial` using a new output path. HIP identifies each visible PCI device, and AMD SMI checks the pair topology. The runner records idle, forward, reverse and simultaneous windows, per-slot read/write accumulators, copied bytes, final buffer checks and component samples. It writes a checksummed archive beside the evidence directory.
+
+Interpret the native read/write fields using the isolated forward and reverse windows. The summary retains both decimal and binary byte-scale hypotheses. Confirm direction, scale, available slots and background traffic before labeling endpoint changes as TX/RX payload residuals. Unsupported fields remain unavailable. No dual Instinct hardware result has been validated yet.
