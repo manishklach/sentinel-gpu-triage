@@ -16,6 +16,18 @@ Twenty completed software-paced trials tested whether a deliberately slowed work
 
 ## Implementation
 
+### EC2 CPU-only collection
+
+On an existing Linux EC2 instance, run the following from the checkout with Python 3.9+. No GPU, CUDA build, AWS CLI or IAM role is required for guest sampling.
+
+~~~sh
+python3 ec2.py --seconds 60 --interval 2 --identity --output ec2-run-001
+~~~
+
+Use a new output directory on the filesystem whose capacity you want measured. The JSONL trace includes per-core CPU ticks, memory and paging, pressure stalls, block-device I/O, filesystem capacity, network-interface counters, and visible cgroup limits. On instances using the ENA driver, install `ethtool` to capture exposed bandwidth, PPS and connection-tracking allowance counters. NVMe model and serial fields in the manifest help correlate Linux devices with EBS volumes on Nitro. Keep the trace private if it includes infrastructure identifiers.
+
+The optional `--identity` flag obtains instance ID, type, region and Availability Zone from IMDSv2. Guest sampling continues when metadata is disabled. Measurements come from the running Linux guest; CloudWatch service metrics such as EBS burst balance have a different source and cadence. [AWS instance metrics](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/viewing_metrics_with_cloudwatch.html) · [ENA counters](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/monitoring-network-performance-ena.html) · [EBS metrics](https://docs.aws.amazon.com/ebs/latest/userguide/using_cloudwatch_ebs.html)
+
 The [component metric catalog](docs/component-metrics.md) describes the CPU, memory, disk, network, container and hardware-sensor evidence collected alongside GPU measurements. Raw host telemetry stays with the local machine-log bundle.
 
 The C libraries in [native](native/) query NVML, change power limits, validate telemetry intervals, calculate phase summaries, apply the diagnostic rule, and drive cuBLAS through its C API. A CUDA C kernel calculates the known answers on the device. Python handles argument parsing, phase scheduling, restoration, and JSON persistence through standard-library ctypes bindings.
