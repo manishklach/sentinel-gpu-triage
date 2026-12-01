@@ -4,6 +4,8 @@ SENTINEL helps a GPU operator investigate a slowdown. A controlled experiment ru
 
 ## Hardware validation checkpoint — December 1, 2026
 
+**Field notes:** [The GPU ran 61% slower. Its clock went up.](docs/blog/when-a-gpu-slows-down.md) A measured L4 slowdown, two timing clocks, and the evidence behind SENTINEL's first 56 hardware packets.
+
 The public archive contains 56 live packets from RTX 3090, RTX 3080 Ti and L4 runs. All 56 passed the 1,024-element integer check and the offline evidence audit. An earlier RTX 3070 smoke test also passed and is documented separately. [Results](results/RESULTS.md) · [Trial method](results/METHOD.md)
 
 Twenty completed software-paced trials tested whether a deliberately slowed workload would trigger a power-cap diagnosis. Zero triggered one. Three L4 trials had insufficient counter telemetry for attribution. Eighteen unchanged-limit controls on the RTX 3080 Ti had a median throughput of 528.96 GEMMs/s. Four on the L4 had a median of 577.77 GEMMs/s.

@@ -1,0 +1,74 @@
+# The GPU ran 61% slower. Its clock went up.
+
+**SENTINEL field notes · December 1, 2026**
+
+An NVIDIA L4 was completing 584 matrix multiplications per second. We added a three-millisecond sleep after each synchronized multiplication. Throughput fell to 228. Meanwhile, the mean streaming multiprocessor (SM) clock **rose from 1,465 to 2,040 MHz**, and the fraction of the interval spent power-capped fell from **99.75% to zero**. The enforced power limit stayed at 72 W. Remove the sleep and throughput returned to 584.
+
+If an operator had seen only the job slowdown and a dashboard showing a GPU at its power ceiling, a power-limit change might have seemed reasonable. In this trial we knew what caused the slowdown because we inserted it ourselves. That gave us a question with a checkable answer: would SENTINEL accuse the power cap?
+
+![Three aligned bar charts show L4 throughput falling during host pacing, mean SM clock rising, and power-capped time falling to zero. All three measurements recover when pacing ends.](l4-paced-phases.png)
+
+The middle phase gives the GPU less work per wall-clock second. A clock sample describes the device at a moment in time. Throughput includes every moment the producer is asleep. A GPU can therefore clock higher while the job finishes fewer operations. The return phase matters here: it recovers to within 0.05% of baseline on the same card. SENTINEL reported a **60.93% throughput loss** and an **inconclusive power-cap diagnosis**. [Inspect the three measured intervals](../../results/l4-101.json).
+
+## What a single point on the chart measures
+
+The native workload reuses a 4096 × 4096 FP16 input matrix and a separate output allocation. Each iteration calls cuBLAS through its C API with FP32 accumulation, then calls `cudaDeviceSynchronize()`. The iteration counter advances after synchronization. Dividing that count by monotonic wall time gives an operator-relevant quantity: completed matrix multiplications per second, including launch, synchronization and deliberate host pacing.
+
+A concurrent collector samples the device about twice a second. It reads the configured and enforced power limits separately, the SM clock in MHz, and NVML's cumulative power-policy counter. Each phase starts with at least 12 seconds of workload warm-up in the later runner. It requires the ten most recent configured/enforced limit pairs to agree, with a 45-second timeout. A driver-reported zero is an observation. An unsupported field is recorded with its error. [Workload implementation](../../native/workload.c) · [NVML adapter](../../native/telemetry.c) · [Experiment runner](../../experiment.py).
+
+```mermaid
+flowchart LR
+    A["cuBLAS GEMM"] --> B["Synchronize + count"]
+    B --> C["Completed work / elapsed time"]
+    D["NVML sample"] --> E["Limits, clock, counter delta"]
+    C --> F["Phase summary"]
+    E --> F
+    F --> G["Compare baseline, intervention, recovery"]
+    G --> H["Finding + raw evidence"]
+```
+
+The decision rule has six gates. Middle-phase throughput must drop at least 5%. The enforced limit and mean SM clock must both fall. The fraction of time power-capped must rise. The final enforced limit must equal the baseline limit, and throughput must recover to within ±5%. These thresholds are engineering choices for a controlled experiment. They have yet to be calibrated against labeled production incidents. [Exact comparisons in C](../../native/triage.c).
+
+## The counter that claimed 19.594 seconds in 19.529 seconds
+
+In a second L4 trial the counter advanced by 19,593,816,384 ns between the first and last baseline samples. The host measured 19.529204 seconds between those samples. The NVML field timestamps spanned 19.529201 seconds. Both clocks gave essentially the same result:
+
+```text
+19.593816384 seconds of reported capping
+───────────────────────────────────────── = 1.00331
+19.529204 seconds between host samples
+```
+
+Reporting this as 100% would erase the inconsistency. Treating the whole phase as lost would discard a valid count of completed GEMMs. The later paced runner preserves both pieces of information: 577.00 baseline GEMMs/s, a null usable throttle fraction, and the raw ratio. All three phases finished, so it could report a **48.71% slowdown**. Its attribution was **insufficient telemetry**. The timestamps narrow the investigation, but this packet does not establish why the counter advanced too far. [Inspect the raw nanoseconds and both timestamps](../../results/l4-301.json).
+
+## What the 56 packets establish
+
+The archive contains repeated measurements on a few allocations. The unit of observation is a **trial**, and repetitions on one card are correlated.
+
+| GPU | Unchanged-limit controls | Median GEMMs/s (min–max) | Completed paced trials | Median paced loss | Insufficient telemetry | Attributed to cap |
+|---|---:|---:|---:|---:|---:|---:|
+| GeForce RTX 3080 Ti | 18 | 528.96 (528.87–532.99) | 11 | 52.06% | 0 | 0 |
+| L4 | 4 | 577.77 (572.32–582.62) | 9 | 48.86% | 3 | 0 |
+
+Of the 20 completed paced trials, 17 had enough telemetry to apply the rule and three abstained. None produced a power-cap attribution. Another 14 packets ended early: ten rejected a counter interval, two encountered a changing enforced limit during baseline, and two encountered a denied cap write. Those attempts stay in the archive. They measure how often the environment let us ask the question in the first place. [Trial-by-trial results](../../results/RESULTS.md) · [Acquisition method](../../results/METHOD.md).
+
+All 56 packets passed the separate correctness canary. A CUDA kernel evaluated `x*x + 3` for 1,024 int64 inputs; the host compared each value with a C reference. A pass applies to that operation, memory allocation and execution. The GEMM throughput experiment makes no claim about the numerical correctness of every output element. [CUDA canary](../../native/canary.cu).
+
+## The missing positive case
+
+On the RTX 3080 Ti we requested 245 W from a 350 W configuration. On the L4 we requested 50 W from 72 W. Both containers returned **Insufficient Permissions**, and read-back verified the original settings. A different RTX 3090 trial saw its enforced limit fall from 350 W to 310 W *before SENTINEL made a write*. That natural change offers no controlled intervention. [RTX 3080 Ti packet](../../results/rtx3080ti-001.json) · [L4 packet](../../results/l4-001.json) · [RTX 3090 samples](../../results/rtx3090-baseline.json).
+
+The next decisive run needs an exclusively assigned GPU with authorized power-limit control. Record a stable baseline, apply and read back the lower setting, measure the capped interval, restore and verify the original setting, then measure recovery. That would put a real positive example beside the negative controls and expose which gates pass or fail. Until then, sensitivity to real power-cap slowdowns remains unmeasured.
+
+## Reproduce the finding on a CPU
+
+From a Linux checkout with Python 3.9+, GNU Make and a C11 compiler:
+
+```sh
+make test
+python3 sentinel.py explain results/l4-101.json
+python3 sentinel.py explain results/l4-301.json
+python3 results/audit.py
+```
+
+The first packet lets you inspect a large slowdown under a constant enforced limit. The second shows exactly which measurement prevented attribution. The audit rebuilds the phase summaries from raw samples and checks the archived answers and diagnoses. All three steps work without renting a GPU.
