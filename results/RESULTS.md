@@ -4,36 +4,53 @@ Each JSON link contains one captured hardware run. Device UUIDs are omitted.
 Control runs keep the configured limit unchanged. Their throughput is reported in synchronized 4096-square FP16 GEMMs per second.
 Repeated controls on one allocation measure within-device variability.
 
-| Packet | Canary | Outcome | Measured GEMMs/s |
-|---|---|---|---:|
-| [l4-001](l4-001.json) | pass | Insufficient Permissions | 589.07 |
-| [l4-002](l4-002.json) | pass | Counter delta outside measurement interval | — |
-| [l4-003](l4-003.json) | pass | Control completed | 582.62 |
-| [l4-004](l4-004.json) | pass | Control completed | 572.32 |
-| [l4-005](l4-005.json) | pass | Counter delta outside measurement interval | — |
-| [l4-006](l4-006.json) | pass | Control completed | 579.02 |
-| [l4-007](l4-007.json) | pass | Control completed | 576.52 |
-| [rtx3080ti-001](rtx3080ti-001.json) | pass | Insufficient Permissions | 535.53 |
-| [rtx3080ti-002](rtx3080ti-002.json) | pass | Control completed | 532.99 |
-| [rtx3080ti-003](rtx3080ti-003.json) | pass | Control completed | 530.98 |
-| [rtx3080ti-004](rtx3080ti-004.json) | pass | Control completed | 528.95 |
-| [rtx3080ti-005](rtx3080ti-005.json) | pass | Control completed | 528.87 |
-| [rtx3080ti-006](rtx3080ti-006.json) | pass | Control completed | 528.96 |
-| [rtx3080ti-007](rtx3080ti-007.json) | pass | Control completed | 528.95 |
-| [rtx3080ti-008](rtx3080ti-008.json) | pass | Control completed | 529.05 |
-| [rtx3080ti-009](rtx3080ti-009.json) | pass | Control completed | 528.92 |
-| [rtx3080ti-010](rtx3080ti-010.json) | pass | Control completed | 529.07 |
-| [rtx3080ti-011](rtx3080ti-011.json) | pass | Control completed | 528.95 |
-| [rtx3080ti-012](rtx3080ti-012.json) | pass | Control completed | 528.88 |
-| [rtx3080ti-013](rtx3080ti-013.json) | pass | Control completed | 529.00 |
-| [rtx3080ti-014](rtx3080ti-014.json) | pass | Control completed | 529.05 |
-| [rtx3080ti-015](rtx3080ti-015.json) | pass | Control completed | 528.93 |
-| [rtx3090-baseline](rtx3090-baseline.json) | pass | Enforced limit changed within a phase | — |
-| [rtx3090-first](rtx3090-first.json) | pass | Enforced limit changed within a phase | — |
+| Packet | Canary | Outcome | Baseline GEMMs/s | Slowdown |
+|---|---|---|---:|---:|
+| [l4-001](l4-001.json) | pass | Insufficient Permissions | 589.07 | — |
+| [l4-002](l4-002.json) | pass | Counter delta outside measurement interval | — | — |
+| [l4-003](l4-003.json) | pass | Control completed | 582.62 | — |
+| [l4-004](l4-004.json) | pass | Control completed | 572.32 | — |
+| [l4-005](l4-005.json) | pass | Counter delta outside measurement interval | — | — |
+| [l4-006](l4-006.json) | pass | Control completed | 579.02 | — |
+| [l4-007](l4-007.json) | pass | Control completed | 576.52 | — |
+| [l4-101](l4-101.json) | pass | inconclusive | 584.23 | 60.93% |
+| [l4-102](l4-102.json) | pass | Counter delta outside measurement interval | — | — |
+| [l4-103](l4-103.json) | pass | Counter delta outside measurement interval | — | — |
+| [l4-104](l4-104.json) | pass | Counter delta outside measurement interval | — | — |
+| [l4-105](l4-105.json) | pass | inconclusive | 578.74 | 29.12% |
+| [rtx3080ti-001](rtx3080ti-001.json) | pass | Insufficient Permissions | 535.53 | — |
+| [rtx3080ti-002](rtx3080ti-002.json) | pass | Control completed | 532.99 | — |
+| [rtx3080ti-003](rtx3080ti-003.json) | pass | Control completed | 530.98 | — |
+| [rtx3080ti-004](rtx3080ti-004.json) | pass | Control completed | 528.95 | — |
+| [rtx3080ti-005](rtx3080ti-005.json) | pass | Control completed | 528.87 | — |
+| [rtx3080ti-006](rtx3080ti-006.json) | pass | Control completed | 528.96 | — |
+| [rtx3080ti-007](rtx3080ti-007.json) | pass | Control completed | 528.95 | — |
+| [rtx3080ti-008](rtx3080ti-008.json) | pass | Control completed | 529.05 | — |
+| [rtx3080ti-009](rtx3080ti-009.json) | pass | Control completed | 528.92 | — |
+| [rtx3080ti-010](rtx3080ti-010.json) | pass | Control completed | 529.07 | — |
+| [rtx3080ti-011](rtx3080ti-011.json) | pass | Control completed | 528.95 | — |
+| [rtx3080ti-012](rtx3080ti-012.json) | pass | Control completed | 528.88 | — |
+| [rtx3080ti-013](rtx3080ti-013.json) | pass | Control completed | 529.00 | — |
+| [rtx3080ti-014](rtx3080ti-014.json) | pass | Control completed | 529.05 | — |
+| [rtx3080ti-015](rtx3080ti-015.json) | pass | Control completed | 528.93 | — |
+| [rtx3080ti-016](rtx3080ti-016.json) | pass | Control completed | 528.92 | — |
+| [rtx3080ti-017](rtx3080ti-017.json) | pass | Control completed | 528.95 | — |
+| [rtx3080ti-018](rtx3080ti-018.json) | pass | Control completed | 529.08 | — |
+| [rtx3080ti-019](rtx3080ti-019.json) | pass | Control completed | 529.11 | — |
+| [rtx3090-baseline](rtx3090-baseline.json) | pass | Enforced limit changed within a phase | — | — |
+| [rtx3090-first](rtx3090-first.json) | pass | Enforced limit changed within a phase | — | — |
 
 ## Unchanged-limit controls
 
 | GPU | Completed | Minimum | Median | Maximum |
 |---|---:|---:|---:|---:|
-| NVIDIA GeForce RTX 3080 Ti | 14 | 528.87 | 528.96 | 532.99 |
+| NVIDIA GeForce RTX 3080 Ti | 18 | 528.87 | 528.96 | 532.99 |
 | NVIDIA L4 | 4 | 572.32 | 577.77 | 582.62 |
+
+## Software-paced negative controls
+
+Only completed three-phase trials enter this table. The ground truth is an injected host delay. The cap column counts runs that the rule attributed to power capping.
+
+| GPU | Completed | Attributed to cap | Median throughput loss |
+|---|---:|---:|---:|
+| NVIDIA L4 | 2 | 0 | 45.02% |

@@ -158,10 +158,9 @@ def run(args, packet, save):
         try:
             phase("baseline")
             if args.control:
-                packet.update(status="complete", kind="unchanged-limit control")
+                packet["status"] = "complete"
                 return
             if args.pace_ms is not None:
-                packet.update(kind="software-paced negative control", pace_ms=args.pace_ms)
                 phase("paced", args.pace_ms / 1000)
             else:
                 with temporary_cap(device, args.cap_watts, original, packet, save):
@@ -193,6 +192,11 @@ def main():
     packet = {"schema_version": 1, "source": "live", "started_utc": utc(),
               "status": "incomplete", "workload": "4096-square FP16 GEMM, iterations/s",
               "phases": {}, "canary": {"status": "not run"}}
+    packet.update(kind="power-cap experiment", phase_seconds=args.seconds)
+    if args.control:
+        packet["kind"] = "unchanged-limit control"
+    elif args.pace_ms is not None:
+        packet.update(kind="software-paced negative control", pace_ms=args.pace_ms)
 
     def save():
         packet["updated_utc"] = utc()
