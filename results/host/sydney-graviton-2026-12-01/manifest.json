@@ -1,0 +1,13 @@
+{
+  "source": "Linux host",
+  "label": "sydney-graviton-mixed",
+  "started_utc": "2026-12-01T17:45:42.296922+00:00",
+  "interval_s": 1.0,
+  "samples": 40,
+  "requested_s": null,
+  "status": "complete",
+  "workload_started_utc": "2026-12-01T17:45:42.370825+00:00",
+  "workload_exit_code": 0,
+  "workload_exit_observed_utc": "2026-12-01T17:46:21.969479+00:00",
+  "ended_utc": "2026-12-01T17:46:21.973484+00:00"
+}

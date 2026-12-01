@@ -1,0 +1,59 @@
+{
+  "collector_revision": "9ffaa8789efb731223465124334001646e4c482e",
+  "type": "t4g.micro",
+  "region": "ap-southeast-2",
+  "os": "Amazon Linux 2023",
+  "backend": "c",
+  "archive_sha256": "b0949244ab767c7845b772cb355bd303426abb294fc6568d31db7c319021a04b",
+  "samples": 40,
+  "sysfs_snapshots": 14,
+  "first_to_last_s": 39.672347882,
+  "available_memory_MiB_range": [
+    624.2734375,
+    666.34375
+  ],
+  "workload_runs": 6,
+  "process_cpu_seconds_sum": 6.190323,
+  "payload_bytes_sum": 1679360,
+  "submitted_file_bytes_sum": 31457280,
+  "network_bytes_delta": {
+    "lo": {
+      "rx_bytes": 1702648,
+      "tx_bytes": 1702648
+    },
+    "ens5": {
+      "rx_bytes": 534,
+      "tx_bytes": 1132
+    }
+  },
+  "whole_disk_bytes_delta": {
+    "nvme0n1": {
+      "read_bytes": 7270400,
+      "written_bytes": 5537792
+    }
+  },
+  "sysfs_family_field_counts": {
+    "rdma": 0,
+    "temperatures_power_fans": 0,
+    "edac_memory": 0,
+    "pcie": 8,
+    "cpufreq": 0,
+    "cpuidle": 0,
+    "cpu_topology": 10,
+    "numa": 4,
+    "hugepages": 16,
+    "thermal_zones": 0,
+    "powercap": 0,
+    "block_queue": 54
+  },
+  "cpu_mode_percent": {
+    "user": 4.879,
+    "nice": 0.223,
+    "system": 1.447,
+    "idle": 19.96,
+    "iowait": 13.34,
+    "irq": 0.0,
+    "softirq": 0.01,
+    "steal": 60.142
+  }
+}

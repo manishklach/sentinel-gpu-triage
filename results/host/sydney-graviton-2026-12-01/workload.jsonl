@@ -1,0 +1,6 @@
+{"sha256_passes_over_32MiB": 35, "tcp_payload_bytes": 286720, "file_bytes_submitted": 5242880, "process_cpu_s": 1.085266, "peak_rss_KiB": 47384}
+{"sha256_passes_over_32MiB": 33, "tcp_payload_bytes": 270336, "file_bytes_submitted": 5242880, "process_cpu_s": 0.915159, "peak_rss_KiB": 47244}
+{"sha256_passes_over_32MiB": 34, "tcp_payload_bytes": 278528, "file_bytes_submitted": 5242880, "process_cpu_s": 1.02027, "peak_rss_KiB": 47168}
+{"sha256_passes_over_32MiB": 34, "tcp_payload_bytes": 278528, "file_bytes_submitted": 5242880, "process_cpu_s": 1.05568, "peak_rss_KiB": 47260}
+{"sha256_passes_over_32MiB": 35, "tcp_payload_bytes": 286720, "file_bytes_submitted": 5242880, "process_cpu_s": 1.177361, "peak_rss_KiB": 47196}
+{"sha256_passes_over_32MiB": 34, "tcp_payload_bytes": 278528, "file_bytes_submitted": 5242880, "process_cpu_s": 0.936587, "peak_rss_KiB": 47200}
