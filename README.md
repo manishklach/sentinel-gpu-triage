@@ -49,3 +49,5 @@ The [v1 specification](SPEC.md) defines the measurement model, provisional thres
 [Live GPU trial results](results/RESULTS.md)
 
 Use `--pace-ms 2` in place of `--control` to apply a two-millisecond host delay in the middle of a three-phase run. This negative control exercises attribution on hosts with read-only power settings.
+
+After building the C core with make, run python3 results/audit.py to recompute archived phase summaries, correctness checks, and completed diagnoses from the public packets.
