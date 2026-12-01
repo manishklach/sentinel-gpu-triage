@@ -38,11 +38,12 @@ if controls:
         lines.append(f"| {model} | {len(speeds)} | {min(speeds):.2f} | {median(speeds):.2f} | {max(speeds):.2f} |")
 if paced:
     lines.extend(["", "## Software-paced negative controls", "",
-                  "Only completed three-phase trials enter this table. The ground truth is an injected host delay. The cap column counts runs that the rule attributed to power capping.", "",
-                  "| GPU | Completed | Attributed to cap | Median throughput loss |",
-                  "|---|---:|---:|---:|"])
+                  "Only completed three-phase acquisitions enter this table. The ground truth is an injected host delay. Trials with insufficient counter telemetry remain visible as abstentions.", "",
+                  "| GPU | Completed | Insufficient telemetry | Attributed to cap | Median throughput loss |",
+                  "|---|---:|---:|---:|---:|"])
     for model, diagnoses in sorted(paced.items()):
         flagged = sum(d["finding"] == "power-cap slowdown supported" for d in diagnoses)
+        abstained = sum(d["finding"] == "insufficient telemetry" for d in diagnoses)
         loss = median(d["throughput_loss_percent"] for d in diagnoses)
-        lines.append(f"| {model} | {len(diagnoses)} | {flagged} | {loss:.2f}% |")
+        lines.append(f"| {model} | {len(diagnoses)} | {abstained} | {flagged} | {loss:.2f}% |")
 (root / "RESULTS.md").write_text("\n".join(lines) + "\n", encoding="utf-8")

@@ -63,9 +63,9 @@ Repeated controls on one allocation measure within-device variability.
 
 ## Software-paced negative controls
 
-Only completed three-phase trials enter this table. The ground truth is an injected host delay. The cap column counts runs that the rule attributed to power capping.
+Only completed three-phase acquisitions enter this table. The ground truth is an injected host delay. Trials with insufficient counter telemetry remain visible as abstentions.
 
-| GPU | Completed | Attributed to cap | Median throughput loss |
-|---|---:|---:|---:|
-| NVIDIA GeForce RTX 3080 Ti | 6 | 0 | 52.05% |
-| NVIDIA L4 | 5 | 0 | 48.86% |
+| GPU | Completed | Insufficient telemetry | Attributed to cap | Median throughput loss |
+|---|---:|---:|---:|---:|
+| NVIDIA GeForce RTX 3080 Ti | 6 | 0 | 0 | 52.05% |
+| NVIDIA L4 | 5 | 0 | 0 | 48.86% |
