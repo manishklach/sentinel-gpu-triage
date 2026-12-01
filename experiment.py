@@ -48,10 +48,10 @@ def summarize(samples, iterations, elapsed):
     return dict(zip(native.PHASE, result), elapsed_s=elapsed, iterations=iterations, samples=samples)
 
 
-def measure(device, seconds, step):
+def measure(device, seconds, step, evidence):
     for _ in range(8):
         step()
-    samples = []
+    samples = evidence["samples"]
     failures = []
     stop = threading.Event()
 
@@ -75,6 +75,7 @@ def measure(device, seconds, step):
     finally:
         stop.set()
         collector.join()
+        evidence.update(iterations=iterations, elapsed_s=time.monotonic() - start)
     if failures:
         raise failures[0]
     return summarize(samples, iterations, elapsed)
@@ -123,7 +124,10 @@ def run(args, packet, save):
             native.checked(cuda.triage_workload_step())
 
         def phase(name):
-            packet["phases"][name] = measure(device, args.seconds, step)
+            evidence = {"phase": name, "samples": []}
+            packet["attempt"] = evidence
+            packet["phases"][name] = measure(device, args.seconds, step, evidence)
+            del packet["attempt"]
             save()
 
         try:
