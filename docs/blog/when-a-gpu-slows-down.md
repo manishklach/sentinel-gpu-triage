@@ -115,6 +115,25 @@ The simultaneous run completed 44,976 forward copies and 44,786 reverse copies. 
 
 For each direction, subtract the application payload from each endpoint’s counter increase summed over all 12 links. Forward TX and RX each measured exactly 2,947,547,136 KiB under simultaneous load. In reverse, the application copied 2,935,095,296 KiB. Sender TX fell 2 KiB below that total and receiver RX landed 4 KiB above it. The snapshots bracket setup and validation as well as the copy loops, and the driver exposes whole KiB. These residuals alone cannot diagnose dropped or corrupted data. [Bidirectional source, transfer timestamps and counter logs](../../results/dual-a100-duplex-2026-12-01/README.md)
 
+## Repeating both tests on one H200 pair
+
+The H200 trial ran both transfer modes on the same NV18 placement, with fresh counter snapshots for each mode. The earlier A100 trials used separate NV12 placements. Both used the same source, 64 MiB copies and per-copy synchronization. All four H200 destination buffers passed a full byte comparison after their transfer loops.
+
+| Mode and direction | A100 GB/s | H200 GB/s | Change |
+|---|---:|---:|---:|
+| One-way, 0 → 1 | 256.48 | 357.54 | +39.4% |
+| One-way, 1 → 0 | 257.86 | 360.97 | +40.0% |
+| Simultaneous, 0 → 1 | 251.52 | 365.83 | +45.4% |
+| Simultaneous, 1 → 0 | 250.46 | 346.16 | +38.2% |
+
+![Per-direction application throughput for H200 and A100 in both transfer modes](h200-a100-throughput.png)
+
+The simultaneous H200 loops overlapped for 12.000132 seconds. Dividing their combined bytes by the full shared wall-clock span gives **711.99 GB/s**, versus **501.98 GB/s** on A100. The directional rates also reveal an asymmetry hidden by that aggregate. On H200, forward throughput rose from 357.54 to 365.83 GB/s when the other GPU began sending, while reverse throughput fell from 360.97 to 346.16 GB/s. Each configuration was measured once. Placement and link count both matter when interpreting the comparison.
+
+![Sender TX and receiver RX counter residuals in KiB, grouped by GPU, direction and concurrency](h200-a100-counters.png)
+
+Each endpoint is compared independently with the application. Sum the after-minus-before payload counters across that GPU’s links, then subtract the loop’s copy count multiplied by 65,536 KiB. The H200 forward simultaneous loop completed 65,416 copies. Both its sender and receiver measured exactly 4,287,102,976 KiB. All four simultaneous H200 endpoint residuals were zero at the driver's KiB resolution. In the one-way windows they ranged from −1 to +1 KiB. The corresponding A100 maxima were 4 KiB simultaneous and 2 KiB one-way. Snapshots include setup and final validation, while throughput uses only the timed loops. [H200 transfer records, benchmark and counter logs](../../results/dual-h200-nvlink-2026-12-01/README.md)
+
 ## Reproduce the finding on a CPU
 
 From a Linux checkout with Python 3.9+, GNU Make and a C11 compiler:

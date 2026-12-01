@@ -71,6 +71,14 @@ With both directions active together, the A100 pair delivered **501.98 GB/s aggr
 
 [Throughput and TX/RX comparison](docs/blog/when-a-gpu-slows-down.md#when-both-gpus-send-at-once) · [Bidirectional benchmark and telemetry](results/dual-a100-duplex-2026-12-01/README.md)
 
+### Dual H200 and A100 NVLink comparison
+
+One H200 pair ran both the one-way and simultaneous tests. With both GPUs sending, it sustained **711.99 GB/s aggregate**, 41.8% above the A100 pair’s 501.98 GB/s. During simultaneous transfers, H200 sender TX and receiver RX each matched the application payload exactly at KiB resolution in both directions. The H200 pair had 18 bonded links and the A100 pairs had 12.
+
+![H200 and A100 throughput in each direction for one-way and simultaneous transfers](docs/blog/h200-a100-throughput.png)
+
+[Throughput and endpoint counter graphs](docs/blog/when-a-gpu-slows-down.md#repeating-both-tests-on-one-h200-pair) · [H200 benchmark, raw counter snapshots and transfer records](results/dual-h200-nvlink-2026-12-01/README.md)
+
 ## Implementation
 
 ### Monitor a Linux workload
