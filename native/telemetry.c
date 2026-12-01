@@ -23,6 +23,30 @@ const char *triage_nvml_init(void)
     return rc == NVML_SUCCESS ? NULL : nvmlErrorString(rc);
 }
 
+static const char *power_counter(nvmlDevice_t gpu, nvmlFieldValue_t *field)
+{
+    field->fieldId = NVML_FI_DEV_PERF_POLICY_POWER;
+    nvmlReturn_t rc = nvmlDeviceGetFieldValues(gpu, 1, field);
+    if (rc == NVML_SUCCESS) rc = field->nvmlReturn;
+    if (rc != NVML_SUCCESS) return nvmlErrorString(rc);
+    if (field->valueType != NVML_VALUE_TYPE_UNSIGNED_LONG_LONG)
+        return "Unexpected power counter type";
+    return NULL;
+}
+
+const char *triage_counter_sample(const char *selector, unsigned long long *ns, long long *timestamp_us)
+{
+    nvmlDevice_t gpu;
+    nvmlReturn_t rc = resolve(selector, &gpu);
+    if (rc != NVML_SUCCESS) return nvmlErrorString(rc);
+    nvmlFieldValue_t field = {0};
+    const char *error = power_counter(gpu, &field);
+    if (error) return error;
+    *ns = field.value.ullVal;
+    *timestamp_us = field.timestamp;
+    return NULL;
+}
+
 const char *triage_query(const char *selector, const char *key, char *out, unsigned size)
 {
     nvmlDevice_t gpu;
@@ -37,12 +61,9 @@ const char *triage_query(const char *selector, const char *key, char *out, unsig
         if (rc == NVML_SUCCESS) snprintf(out, size, "%u", value);
     } else if (strcmp(key, "clocks_event_reasons_counters.sw_power_capping") == 0) {
         nvmlFieldValue_t field = {0};
-        field.fieldId = NVML_FI_DEV_PERF_POLICY_POWER;
-        rc = nvmlDeviceGetFieldValues(gpu, 1, &field);
-        if (rc == NVML_SUCCESS) rc = field.nvmlReturn;
-        if (rc == NVML_SUCCESS && field.valueType != NVML_VALUE_TYPE_UNSIGNED_LONG_LONG)
-            return "Unexpected power counter type";
-        if (rc == NVML_SUCCESS) snprintf(out, size, "%.3f", field.value.ullVal / 1000.0);
+        const char *error = power_counter(gpu, &field);
+        if (error) return error;
+        snprintf(out, size, "%.3f", field.value.ullVal / 1000.0);
     } else {
         if (strcmp(key, "power.draw") == 0) rc = nvmlDeviceGetPowerUsage(gpu, &value);
         else if (strcmp(key, "enforced.power.limit") == 0)

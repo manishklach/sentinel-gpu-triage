@@ -32,9 +32,10 @@ def reading(device, field):
 
 def sample(device):
     start = time.monotonic()
-    cap_us = float(reading(device, FIELDS[-1]))
+    counter_ns, source_us = native.counter_sample(device)
     timestamp = (start + time.monotonic()) / 2
-    return {"t": timestamp, "cap_us": cap_us,
+    return {"t": timestamp, "cap_us": counter_ns / 1000, "counter_ns": counter_ns,
+            "counter_timestamp_us": source_us,
             "configured_w": float(reading(device, "power.limit")),
             "clock_mhz": float(reading(device, "clocks.current.sm")),
             "limit_w": float(reading(device, "enforced.power.limit"))}

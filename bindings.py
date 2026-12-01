@@ -35,6 +35,7 @@ def library(kind):
         bind(lib, "nvml_init", c.c_char_p)
         bind(lib, "query", c.c_char_p, c.c_char_p, c.c_char_p, c.POINTER(c.c_char), c.c_uint)
         bind(lib, "set_limit", c.c_char_p, c.c_char_p, c.c_uint)
+        bind(lib, "counter_sample", c.c_char_p, c.c_char_p, c.POINTER(c.c_ulonglong), c.POINTER(c.c_longlong))
         checked(lib.triage_nvml_init())
     return lib
 
@@ -48,6 +49,12 @@ def telemetry(device, field):
     buf = c.create_string_buffer(256)
     checked(library("nvml").triage_query(device.encode(), field.encode(), buf, len(buf)))
     return buf.value.decode()
+
+
+def counter_sample(device):
+    ns, timestamp = c.c_ulonglong(), c.c_longlong()
+    checked(library("nvml").triage_counter_sample(device.encode(), c.byref(ns), c.byref(timestamp)))
+    return ns.value, timestamp.value
 
 
 def rows(records, keys):
