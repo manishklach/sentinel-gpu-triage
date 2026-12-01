@@ -39,11 +39,11 @@ const char *triage_phase(const double rows[][4], size_t count, uint64_t iteratio
     }
     const double *last = rows[count - 1];
     double fraction = (last[1] - rows[0][1]) / ((last[0] - rows[0][0]) * 1e6);
-    if (fraction > 1) return "Counter delta outside measurement interval";
     result[0] = iterations / elapsed;
     result[1] = rows[0][2];
     result[2] = clocks / count;
     result[3] = fraction;
+    if (fraction > 1) return "Counter delta outside measurement interval";
     return NULL;
 }
 

@@ -41,19 +41,24 @@ def sample(device):
             "limit_w": float(reading(device, "enforced.power.limit"))}
 
 
-def summarize(samples, iterations, elapsed):
+def summarize(samples, iterations, elapsed, allow_invalid_fraction=False):
     configured = {s["configured_w"] for s in samples if "configured_w" in s}
     if len(configured) > 1:
         raise ValueError("Configured limit changed within a phase")
     data = native.rows(samples, ("t", "cap_us", "limit_w", "clock_mhz"))
     result = native.Row()
     error = native.library("core").triage_phase(data, len(data), iterations, elapsed, result)
+    if allow_invalid_fraction and error == b"Counter delta outside measurement interval":
+        return {"throughput": result[0], "limit_w": result[1], "sm_clock_mhz": result[2],
+                "throttle_fraction": None, "raw_throttle_ratio": result[3],
+                "counter_error": error.decode(), "elapsed_s": elapsed,
+                "iterations": iterations, "samples": samples}
     if error:
         raise ValueError(error.decode())
     return dict(zip(native.PHASE, result), elapsed_s=elapsed, iterations=iterations, samples=samples)
 
 
-def measure(device, seconds, step, evidence):
+def measure(device, seconds, step, evidence, allow_invalid_fraction=False):
     warmup = evidence["warmup"] = []
     started = time.monotonic()
     while time.monotonic() - started < 45:
@@ -94,7 +99,7 @@ def measure(device, seconds, step, evidence):
         evidence.update(iterations=iterations, elapsed_s=time.monotonic() - start)
     if failures:
         raise failures[0]
-    return dict(summarize(samples, iterations, elapsed), warmup=warmup)
+    return dict(summarize(samples, iterations, elapsed, allow_invalid_fraction), warmup=warmup)
 
 
 @contextmanager
@@ -151,7 +156,8 @@ def run(args, packet, save):
 
             evidence = {"phase": name, "samples": []}
             packet["attempt"] = evidence
-            packet["phases"][name] = measure(device, args.seconds, paced_step if delay else step, evidence)
+            packet["phases"][name] = measure(device, args.seconds, paced_step if delay else step,
+                                             evidence, allow_invalid_fraction=args.pace_ms is not None)
             del packet["attempt"]
             save()
 

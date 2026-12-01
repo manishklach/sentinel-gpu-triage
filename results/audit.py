@@ -20,8 +20,16 @@ def audit(packet):
     if "phase" in packet:
         phases.append(packet["phase"])
     for phase in phases:
-        calculated = summarize(phase["samples"], phase["iterations"], phase["elapsed_s"])
-        for key in ("throughput", "limit_w", "sm_clock_mhz", "throttle_fraction"):
+        calculated = summarize(phase["samples"], phase["iterations"], phase["elapsed_s"],
+                               allow_invalid_fraction=packet.get("kind") == "software-paced negative control")
+        if calculated.get("counter_error") != phase.get("counter_error"):
+            raise ValueError("Counter quality differs from raw samples")
+        keys = ["throughput", "limit_w", "sm_clock_mhz", "throttle_fraction"]
+        if calculated.get("counter_error"):
+            if phase["throttle_fraction"] is not None:
+                raise ValueError("Invalid counter reported a usable fraction")
+            keys[-1] = "raw_throttle_ratio"
+        for key in keys:
             if not math.isclose(phase[key], calculated[key], rel_tol=1e-9, abs_tol=1e-12):
                 raise ValueError(f"Stored {key} differs from raw samples")
     replayed = replay(packet)

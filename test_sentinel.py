@@ -49,6 +49,19 @@ class TriageTests(unittest.TestCase):
         self.assertEqual((row["throughput"], row["throttle_fraction"], row["sm_clock_mhz"]),
                          (25, 0.25, 1100))
 
+    def test_invalid_counter_retains_workload_measurement(self):
+        samples = [dict(t=0, cap_us=0, limit_w=72, clock_mhz=1000),
+                   dict(t=1, cap_us=1010000, limit_w=72, clock_mhz=1200)]
+        with self.assertRaisesRegex(ValueError, "Counter delta"):
+            experiment.summarize(samples, 100, 2)
+        row = experiment.summarize(samples, 100, 2, allow_invalid_fraction=True)
+        self.assertIsNone(row["throttle_fraction"])
+        self.assertAlmostEqual(row["raw_throttle_ratio"], 1.01)
+        self.assertEqual(row["throughput"], 50)
+        packet = {"kind": "software-paced negative control",
+                  "phases": {k: row for k in ("baseline", "paced", "restored")}}
+        self.assertEqual(sentinel.replay(packet)["diagnosis"]["finding"], "insufficient telemetry")
+
     def test_injected_wrong_answer(self):
         observed = [i * i + 3 for i in range(1024)]
         self.assertEqual(sentinel.check_answers(observed)["status"], "pass")

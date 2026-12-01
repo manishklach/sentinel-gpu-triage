@@ -54,6 +54,12 @@ def replay(record):
     phases = record["phases"]
     if record.get("kind") == "software-paced negative control":
         phases = dict(phases, capped=phases["paced"])
+        invalid = [name for name in ("baseline", "paced", "restored")
+                   if phases[name].get("counter_error")]
+        if invalid:
+            loss = 100 * (1 - phases["paced"]["throughput"] / phases["baseline"]["throughput"])
+            return dict(record, diagnosis={"finding": "insufficient telemetry",
+                        "invalid_counter_phases": invalid, "throughput_loss_percent": round(loss, 2)})
     return dict(record, diagnosis=diagnose(phases))
 
 
