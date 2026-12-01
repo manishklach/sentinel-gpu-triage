@@ -98,6 +98,23 @@ At byte scale, forward TX was 1,024 bytes above the application total and forwar
 
 The archive includes the benchmark, four per-device payload snapshots, 88 GPU sensor records and 13 Linux component samples. To reproduce the comparison, extract the ZIP, verify its `SHA256SUMS`, and pair each row of `transfers.jsonl` with the sender and receiver logs named `before-nvlink-payload-kib.log` and `after-nvlink-payload-kib.log`. [Run report and telemetry archive](../../results/dual-a100-nvlink-2026-12-01/README.md)
 
+## When both GPUs send at once
+
+How much of the one-way rate can each GPU sustain while it also receives? On a second Runpod A100 SXM4 80 GB pair with the same NV12 topology, two host threads met at a barrier and issued 64 MiB peer copies on separate nonblocking CUDA streams. Each GPU had independent send and receive buffers. Each thread synchronized after every copy, as in the one-way run. The transfer loops started 3.908 microseconds apart and overlapped for 12.000176 seconds. After both threads finished, each receiver’s full 64 MiB destination buffer matched the expected pattern.
+
+| Direction | One-way GB/s | Simultaneous GB/s | Change |
+|---|---:|---:|---:|
+| GPU 0 → GPU 1 | 256.48 | 251.52 | −1.94% |
+| GPU 1 → GPU 0 | 257.86 | 250.46 | −2.87% |
+
+![Each direction sustained about 250 GB/s with its peer sending concurrently](a100-duplex-throughput.png)
+
+The simultaneous run completed 44,976 forward copies and 44,786 reverse copies. Dividing their combined payload by the interval from the first start to the last completion gives **501.98 GB/s aggregate**. The earlier one-way rates came from separate intervals on another placement. The percentages compare these two observations and include host submission and synchronization time.
+
+![One-way sender and receiver counter differences were +1 and −1 KiB forward and +2 and 0 KiB reverse. Simultaneous differences were 0 and 0 KiB forward and −2 and +4 KiB reverse.](a100-duplex-counters.png)
+
+For each direction, subtract the application payload from each endpoint’s counter increase summed over all 12 links. Forward TX and RX each measured exactly 2,947,547,136 KiB under simultaneous load. In reverse, the application copied 2,935,095,296 KiB. Sender TX fell 2 KiB below that total and receiver RX landed 4 KiB above it. The snapshots bracket setup and validation as well as the copy loops, and the driver exposes whole KiB. These residuals alone cannot diagnose dropped or corrupted data. [Bidirectional source, transfer timestamps and counter logs](../../results/dual-a100-duplex-2026-12-01/README.md)
+
 ## Reproduce the finding on a CPU
 
 From a Linux checkout with Python 3.9+, GNU Make and a C11 compiler:

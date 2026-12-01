@@ -65,6 +65,12 @@ Two Runpod A100 SXM4 80 GB GPUs sustained **256.48 GB/s** from GPU 0 to GPU 1 an
 
 [Counter reconciliation in the technical blog](docs/blog/when-a-gpu-slows-down.md#following-a-peer-copy-across-12-nvlinks) · [Benchmark source, measurements and telemetry archive](results/dual-a100-nvlink-2026-12-01/README.md)
 
+With both directions active together, the A100 pair delivered **501.98 GB/s aggregate** over a 12.00024-second shared window. GPU 0 → 1 sustained 251.52 GB/s and GPU 1 → 0 sustained 250.46 GB/s. Sender TX and receiver RX totals agreed with the application's copied bytes to within 4 KiB in both directions.
+
+![One-way versus simultaneous throughput by direction](docs/blog/a100-duplex-throughput.png)
+
+[Throughput and TX/RX comparison](docs/blog/when-a-gpu-slows-down.md#when-both-gpus-send-at-once) · [Bidirectional benchmark and telemetry](results/dual-a100-duplex-2026-12-01/README.md)
+
 ## Implementation
 
 ### Monitor a Linux workload
