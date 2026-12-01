@@ -152,6 +152,25 @@ B300 sustained nearly equal rates in both directions under simultaneous load. It
 
 For each directional loop, sum the change in per-link TX at its sender and RX at its receiver, then compare each endpoint independently with the copied payload. In the B300 simultaneous forward loop, 118,262 copies accounted for 7,750,418,432 KiB. Both endpoints reported that exact increase. The reverse loop also matched exactly, as did both H200 simultaneous loops. The largest A100 simultaneous discrepancy was 4 KiB. In the B300 one-way run, each of the four endpoint counters finished 4 KiB below its application total. These whole-KiB snapshots bracket setup and verification as well as the timed copies; they do not identify the cause of that small difference. [B300 transfer records, source and link snapshots](../../results/dual-b300-nvlink-2026-12-01/README.md)
 
+## Where the B200 pair landed
+
+On a dual B200 Runpod placement, the simultaneous loops overlapped for 12.000058 seconds. Each GPU sent about 648 GB/s while receiving from its peer. Combined bytes divided by the common elapsed span gave **1,296.11 GB/s**, 2.0% below the B300 result. Both pairs exposed 18 bonded links.
+
+| GPU pair | One-way 0→1 / 1→0 (GB/s) | Simultaneous 0→1 / 1→0 (GB/s) | Simultaneous aggregate (GB/s) |
+|---|---:|---:|---:|
+| A100 NV12 | 256.48 / 257.86 | 251.52 / 250.46 | 501.98 |
+| H200 NV18 | 357.54 / 360.97 | 365.83 / 346.16 | 711.99 |
+| B200 NV18 | 632.94 / 634.23 | 647.98 / 648.13 | 1,296.11 |
+| B300 NV18 | 652.28 / 650.54 | 661.36 / 661.33 | 1,322.70 |
+
+![Per-direction throughput for four GPU pairs in the separate and simultaneous copy loops](four-gpu-pairs-throughput.png)
+
+All four comparisons used identical benchmark and capture sources: 64 MiB peer copies, synchronization after each copy, and separate source and destination buffers for concurrent traffic. All four final B200 receive buffers passed byte-for-byte verification. These were single trials. B200, B300 and H200 each used one placement for both modes; A100 used separate placements and had 12 bonded links.
+
+![Hardware counter minus application bytes in KiB for each sender and receiver across all four GPU pairs and both modes](four-gpu-pairs-counters.png)
+
+The B200 forward simultaneous loop issued 115,869 copies, or 7,593,590,784 KiB. Summed across the links, sender TX and receiver RX each increased by 7,593,590,783 KiB. In reverse both endpoint increases matched the copied total exactly. The one-way pattern was zero difference forward and +1 KiB at both endpoints in reverse. For comparison, the largest absolute simultaneous differences were 0 KiB on B300 and H200 and 4 KiB on A100. The counters report whole KiB, and snapshots include setup and final validation. [Transfer records, source and per-link snapshots](../../results/dual-b200-nvlink-2026-12-01/README.md)
+
 ## Reproduce the finding on a CPU
 
 From a Linux checkout with Python 3.9+, GNU Make and a C11 compiler:

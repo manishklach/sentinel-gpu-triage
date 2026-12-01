@@ -87,6 +87,14 @@ Two B300 SXM6 PC GPUs sustained **1,322.70 GB/s aggregate** while sending and re
 
 [Three-way throughput and TX/RX counter graphs](docs/blog/when-a-gpu-slows-down.md#how-the-b300-pair-compares) · [B300 trial report and telemetry](results/dual-b300-nvlink-2026-12-01/README.md)
 
+### Dual B200 and the four-way NVLink comparison
+
+The B200 pair sustained **1,296.11 GB/s aggregate** with both GPUs sending, 2.0% below the B300 pair’s 1,322.70 GB/s. H200 reached 711.99 GB/s and A100 reached 501.98 GB/s. Across both B200 transfer modes, sender TX and receiver RX agreed with each other in every direction and stayed within 1 KiB of the application payload.
+
+![One-way and simultaneous throughput per direction on A100, H200, B200 and B300](docs/blog/four-gpu-pairs-throughput.png)
+
+[Four-way throughput and TX/RX counter graphs](docs/blog/when-a-gpu-slows-down.md#where-the-b200-pair-landed) · [B200 trial report and telemetry](results/dual-b200-nvlink-2026-12-01/README.md)
+
 ## Implementation
 
 ### Monitor a Linux workload
