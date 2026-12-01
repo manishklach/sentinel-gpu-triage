@@ -6,10 +6,24 @@ Repeated controls on one allocation measure within-device variability.
 
 | Packet | Canary | Outcome | Measured GEMMs/s |
 |---|---|---|---:|
+| [l4-001](l4-001.json) | pass | Insufficient Permissions | 589.07 |
+| [l4-002](l4-002.json) | pass | Counter delta outside measurement interval | — |
+| [l4-003](l4-003.json) | pass | Control completed | 582.62 |
 | [rtx3080ti-001](rtx3080ti-001.json) | pass | Insufficient Permissions | 535.53 |
 | [rtx3080ti-002](rtx3080ti-002.json) | pass | Control completed | 532.99 |
 | [rtx3080ti-003](rtx3080ti-003.json) | pass | Control completed | 530.98 |
+| [rtx3080ti-004](rtx3080ti-004.json) | pass | Control completed | 528.95 |
+| [rtx3080ti-005](rtx3080ti-005.json) | pass | Control completed | 528.87 |
+| [rtx3080ti-006](rtx3080ti-006.json) | pass | Control completed | 528.96 |
+| [rtx3080ti-007](rtx3080ti-007.json) | pass | Control completed | 528.95 |
+| [rtx3080ti-008](rtx3080ti-008.json) | pass | Control completed | 529.05 |
+| [rtx3080ti-009](rtx3080ti-009.json) | pass | Control completed | 528.92 |
 | [rtx3090-baseline](rtx3090-baseline.json) | pass | Enforced limit changed within a phase | — |
 | [rtx3090-first](rtx3090-first.json) | pass | Enforced limit changed within a phase | — |
 
-Completed controls: 2. Median throughput: 531.99 GEMMs/s.
+## Unchanged-limit controls
+
+| GPU | Completed | Minimum | Median | Maximum |
+|---|---:|---:|---:|---:|
+| NVIDIA GeForce RTX 3080 Ti | 8 | 528.87 | 528.96 | 532.99 |
+| NVIDIA L4 | 1 | 582.62 | 582.62 | 582.62 |
