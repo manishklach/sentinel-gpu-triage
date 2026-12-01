@@ -63,12 +63,45 @@ def replay(record):
     return dict(record, diagnosis=diagnose(phases))
 
 
+def explain(packet):
+    record = replay(packet)
+    model = record.get("model") or record.get("probe", {}).get("name", {}).get("value", "unspecified GPU")
+    outcome = record.get("error") or record.get("diagnosis", {}).get("finding") or "control completed"
+    lines = [f"{model} | {record.get('source', 'unknown source')} | {outcome}"]
+    result = record.get("canary", {})
+    lines.append(f"Integer canary: {result.get('status', 'unknown')} ({result.get('elements', 0)} elements)")
+    phases = record.get("phases", {})
+    if "phase" in record:
+        phases = {"control": record["phase"]}
+    for name in ("control", "baseline", "capped", "paced", "restored"):
+        if name in phases:
+            row = phases[name]
+            units = "GEMMs/s" if record.get("source") == "live" else "workload units/s"
+            lines.append(f"{name}: {row['throughput']:.2f} {units}, "
+                         f"{row['limit_w']:.2f} W enforced, {row['sm_clock_mhz']:.0f} MHz")
+            if row.get("counter_error"):
+                lines.append(f"  Counter unavailable: {row['counter_error']}")
+    if record.get("attempt"):
+        attempt = record["attempt"]
+        lines.append(f"Interrupted phase: {attempt['phase']} ({len(attempt['samples'])} samples)")
+    if "restoration" in record:
+        lines.append(f"Original configured limit: {record['original_limit_w']} W, restoration {record['restoration']}")
+    if result.get("status") == "mismatch":
+        lines.append("Repeat the correctness test and retain the expected and observed answers.")
+    elif record.get("restoration") == "pending":
+        lines.append("Check the current configured limit before releasing the GPU.")
+    elif record.get("error") == "Insufficient Permissions":
+        lines.append("Use read-only controls here. A verified cap intervention requires a host with write access.")
+    return "\n".join(lines)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("probe").add_argument("--device", default="0")
     commands.add_parser("canary").add_argument("--device", type=int, default=0)
     commands.add_parser("report").add_argument("record", type=Path)
+    commands.add_parser("explain").add_argument("record", type=Path)
     args = parser.parse_args()
     if args.command == "probe":
         result = {field: query(args.device, field) for field in FIELDS}
@@ -79,7 +112,11 @@ def main():
             result = {"status": "unavailable", "reason": str(exc)}
     else:
         try:
-            result = replay(json.loads(args.record.read_text(encoding="utf-8-sig")))
+            record = json.loads(args.record.read_text(encoding="utf-8-sig"))
+            if args.command == "explain":
+                print(explain(record))
+                return 0
+            result = replay(record)
         except (OSError, RuntimeError, ValueError, TypeError, KeyError) as exc:
             parser.error(f"Invalid incident record: {exc}")
     print(json.dumps({"generated_utc": datetime.now(timezone.utc).isoformat(),

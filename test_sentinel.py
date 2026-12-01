@@ -20,6 +20,13 @@ class TriageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "lacks"):
             sentinel.replay({"kind": "unchanged-limit control"})
 
+    def test_explanation_for_denied_write(self):
+        packet = json.loads((ROOT / "results/rtx3080ti-001.json").read_text())
+        note = sentinel.explain(packet)
+        self.assertIn("Insufficient Permissions", note)
+        self.assertIn("restoration verified", note)
+        self.assertIn("GEMMs/s", note)
+
     def setUp(self):
         self.phases = json.loads((ROOT / "examples/power-cap.json").read_text())["phases"]
 

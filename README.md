@@ -38,6 +38,8 @@ The output path must be new. Keep it on persistent storage or export it before r
 
 ## Read the incident
 
+Run `python3 sentinel.py explain results/rtx3080ti-001.json` for a short operator view with measured phase throughput, clock, limit, correctness outcome and restoration status. The original JSON contains every recorded sample.
+
 For a read-only workload control, run `python3 experiment.py --device 0 --control --seconds 30 --output control-001.json`. This captures the integer check and one warmed throughput interval without writing a power limit. Compare repeated controls on the same device to estimate natural variability.
 
 Start with `status`, `error`, and `restoration`, then inspect `canary.status` and `diagnosis`. Compare each phase's throughput, enforced limit, mean clock and throttled fraction. If recovery fails, investigate workload variability or other constraints before attributing the slowdown. A correctness mismatch warrants an independent retest and preservation of both answer arrays.
