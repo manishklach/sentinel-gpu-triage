@@ -43,3 +43,5 @@ Start with `status`, `error`, and `restoration`, then inspect `canary.status` an
 If a run is forcibly killed while restoration is pending, compare the current limit against `original_limit_w` and restore it on the recorded GPU UUID using `nvidia-smi -i GPU-... -pl ORIGINAL_WATTS`. A denied cap write, unavailable counter, or driver error produces an incomplete experiment. Keep the packet for debugging.
 
 The [v1 specification](SPEC.md) defines the measurement model, provisional thresholds, acceptance tests, and remaining hardware validation.
+
+[Live GPU trial results](results/RESULTS.md)
