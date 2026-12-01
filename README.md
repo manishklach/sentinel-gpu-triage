@@ -2,6 +2,14 @@
 
 SENTINEL helps a GPU operator investigate a slowdown. A controlled experiment runs the same workload at the original power limit, at a lower limit, and after restoration. Its JSON incident report includes the evidence behind the diagnosis and the outcome of a separate integer correctness test.
 
+## Hardware validation checkpoint — December 1, 2026
+
+The public archive contains 56 live packets from RTX 3090, RTX 3080 Ti and L4 runs. All 56 passed the 1,024-element integer check and the offline evidence audit. An earlier RTX 3070 smoke test also passed and is documented separately. [Results](results/RESULTS.md) · [Trial method](results/METHOD.md)
+
+Twenty completed software-paced trials tested whether a deliberately slowed workload would trigger a power-cap diagnosis. Zero triggered one. Three L4 trials had insufficient counter telemetry for attribution. Eighteen unchanged-limit controls on the RTX 3080 Ti had a median throughput of 528.96 GEMMs/s. Four on the L4 had a median of 577.77 GEMMs/s.
+
+**Resume point.** Positive power-cap attribution on hardware is still open. The RTX 3090 trials encountered changing enforced limits during baseline. The RTX 3080 Ti and L4 containers denied the cap write and verified the original limit. Resume on an exclusively assigned GPU whose operator permits changing the power limit. Capture one baseline, capped and restored packet, verify the original setting, then replay the diagnosis against the raw evidence.
+
 ## Implementation
 
 The C libraries in [native](native/) query NVML, change power limits, validate telemetry intervals, calculate phase summaries, apply the diagnostic rule, and drive cuBLAS through its C API. A CUDA C kernel calculates the known answers on the device. Python handles argument parsing, phase scheduling, restoration, and JSON persistence through standard-library ctypes bindings.
