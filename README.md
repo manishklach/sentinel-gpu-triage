@@ -47,3 +47,5 @@ If a run is forcibly killed while restoration is pending, compare the current li
 The [v1 specification](SPEC.md) defines the measurement model, provisional thresholds, acceptance tests, and remaining hardware validation.
 
 [Live GPU trial results](results/RESULTS.md)
+
+Use `--pace-ms 2` in place of `--control` to apply a two-millisecond host delay in the middle of a three-phase run. This negative control exercises attribution on hosts with read-only power settings.

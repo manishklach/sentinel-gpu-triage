@@ -41,6 +41,9 @@ def sample(device):
 
 
 def summarize(samples, iterations, elapsed):
+    configured = {s["configured_w"] for s in samples if "configured_w" in s}
+    if len(configured) > 1:
+        raise ValueError("Configured limit changed within a phase")
     data = native.rows(samples, ("t", "cap_us", "limit_w", "clock_mhz"))
     result = native.Row()
     error = native.library("core").triage_phase(data, len(data), iterations, elapsed, result)
@@ -95,10 +98,14 @@ def measure(device, seconds, step, evidence):
 
 @contextmanager
 def temporary_cap(device, watts, original, packet, save):
+    if float(reading(device, "power.limit")) != original:
+        raise RuntimeError("Configured limit changed before the requested write")
     packet["restoration"] = "pending"
     save()
     try:
         set_limit(device, watts)
+        if abs(float(reading(device, "power.limit")) - watts) > 0.001:
+            raise RuntimeError("Requested power limit could not be verified")
         yield
     finally:
         if float(reading(device, "power.limit")) != original:

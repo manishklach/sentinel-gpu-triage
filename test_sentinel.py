@@ -59,12 +59,19 @@ class TriageTests(unittest.TestCase):
 
     def test_restore_on_workload_failure(self):
         packet = {}
-        with patch("experiment.set_limit") as setter, patch("experiment.reading", side_effect=["50", "72"]):
+        with patch("experiment.set_limit") as setter, patch("experiment.reading", side_effect=["72", "50", "50", "72"]):
             with self.assertRaisesRegex(RuntimeError, "workload failed"):
                 with experiment.temporary_cap("gpu", 50, 72, packet, lambda: None):
                     raise RuntimeError("workload failed")
         self.assertEqual(setter.call_args_list[-1].args, ("gpu", 72))
         self.assertEqual(packet["restoration"], "verified")
+
+    def test_changed_original_prevents_write(self):
+        with patch("experiment.set_limit") as setter, patch("experiment.reading", return_value="60"):
+            with self.assertRaisesRegex(RuntimeError, "before the requested write"):
+                with experiment.temporary_cap("gpu", 50, 72, {}, lambda: None):
+                    self.fail("Unexpected workload")
+            setter.assert_not_called()
 
     def test_probe_zero_and_unavailable(self):
         with patch("bindings.telemetry", return_value="0"):
