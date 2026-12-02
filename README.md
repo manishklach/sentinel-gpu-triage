@@ -118,7 +118,7 @@ A separate H100 SXM energy trial measured 0.649 gross J/GB at 741.91 GB/s pooled
 
 ### GPU energy per generated token
 
-At batch 8, H200 delivered 694 output tokens/s at 0.211 J/token and B300 delivered 779 at 0.332 J/token on Qwen2.5-0.5B FP16. Each figure pools four full requests on one placement. [Read the illustrated comparison](docs/blog/what-did-one-token-cost.md) · [Replay the counter measurements](docs/blog/replaying-a-token.md)
+At batch 8, H200 delivered 694 output tokens/s at 0.211 J/token and B300 SXM6 AC delivered 779 at 0.332 J/token on Qwen2.5-0.5B FP16. Each figure pools four full requests on one placement. H200 ran PyTorch 2.4.1 / CUDA 12.4 and B300 SXM6 AC ran PyTorch 2.9.1 / CUDA 13.0. The GEMM and NVLink trials used B300 SXM6 PC. At batch 1 the AC placement drew 231.43 W at loaded idle and 244.40 W during inference. Its four full requests ranged from 2.4875 to 2.8440 J/token. [Read the illustrated comparison](docs/blog/what-did-one-token-cost.md) · [Replay the counter measurements](docs/blog/replaying-a-token.md)
 
 A single A100 SXM measured 1.712 gross J/output token at batch 1 and 0.232 at batch 8 on Qwen2.5-0.5B FP16. [Inference measurements, power and token-count definitions](results/a100-token-energy-2026-12-02/README.md)
 
@@ -226,7 +226,7 @@ SENTINEL is distributed under the [MIT License](LICENSE).
 
 ### CUDA kernel traces
 
-The optional C CUPTI collector records per-launch timing and resources during prefill and decode. On a single L4 the first decode step issued 1,029 kernels at batch 1 and 1,053 at batch 8. [Timeline, control comparison, raw activity and replay instructions](results/l4-kernel-trace-2026-12-02/README.md)
+The optional C CUPTI collector records per-launch timing and resources during prefill and decode. In one traced run per batch on a single L4, the first decode step issued 1,029 kernels at batch 1 and 1,053 at batch 8. [Timeline, control comparison, raw activity and replay instructions](results/l4-kernel-trace-2026-12-02/README.md)
 
 ### Inference latency, utilization and bandwidth
 
@@ -246,9 +246,9 @@ The native NVML sampler records device GPU-active time (%), memory read/write ac
 |---|---:|---:|---:|---:|
 | H200 | 1 | 95.04 | 15.80 | 10.51 |
 | H200 | 8 | 694.15 | 16.30 | 11.52 |
-| B300 | 1 | 94.02 | 14.88 | 10.63 |
-| B300 | 8 | 779.06 | 14.86 | 10.26 |
+| B300 SXM6 AC | 1 | 94.02 | 14.88 | 10.63 |
+| B300 SXM6 AC | 8 | 779.06 | 14.86 | 10.26 |
 
 These four-repeat archives contain the synchronized start, first-token and end boundaries. Per-token tail latency and utilization samples require a new instrumented run.
 
-A live single-A40 trial validated per-token events, all five NVML fields, and provider-reported location. Runpod assigned CA-MTL-1 in NORTH_AMERICA. [A40 latency, utilization, PCIe bandwidth and placement](results/a40-inference-performance-2026-12-02/README.md)
+Two repeats per batch on one A40 placement validated per-token events, all five NVML fields, and provider-reported location. Runpod assigned CA-MTL-1 in NORTH_AMERICA. [A40 latency, utilization, PCIe bandwidth and placement](results/a40-inference-performance-2026-12-02/README.md)

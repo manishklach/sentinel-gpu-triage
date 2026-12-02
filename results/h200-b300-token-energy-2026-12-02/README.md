@@ -20,4 +20,6 @@ Request includes the prompt forward pass and counts all generated tokens. Decode
 
 Replay either summary with `python results/summarize_token_energy.py path/to/evidence.json --sha256 EXPECTED_DIGEST` from the repository root. Each summary records the SHA-256 checked against the acquisition host. Raw evidence contains synchronized boundaries and prompt and generated IDs. Short prefill intervals can show no counter advance and cannot resolve prefill power reliably.
 
+At batch 1 the four full-request measurements ranged from 2.4875 to 2.8440 J/token on B300 SXM6 AC and 1.4079 to 1.4332 on H200. The decode-only ranges were 2.4891–2.8496 and 1.4106–1.4360, respectively. Loaded-idle power was about 95% of mean request power on B300 (231.43/244.40 W) and 85% on H200 (115.11/135.36 W). Those ratios compare separately measured windows. Attributing a fraction of request energy to idle would require assuming the idle draw persisted during execution.
+
 The first B300 PC attempt ended during image download. The retry on B300 SXM6 AC completed all eight runs. GPU placements and CUDA/PyTorch versions differ, so the comparison describes these two trials.

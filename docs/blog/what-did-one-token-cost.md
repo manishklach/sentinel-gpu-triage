@@ -8,7 +8,7 @@ The H200 drew 135 W while generating one sequence and 146 W while generating eig
 
 At batch 8 the B300 SXM6 AC finished 779 output tokens per second, about 12% more than the H200. It drew 259 W across the request window, versus 146 W on H200. Dividing watts by aggregate tokens per second gives 0.332 J/token on B300 and 0.211 on H200. A throughput target and an energy budget would favor different placements in this particular trial.
 
-At batch 1 the devices delivered nearly identical throughput, 94 and 95 tokens/s. Their loaded-model idle readings already differed by 116 W. Those idle windows give the gross numbers context. They cannot establish how much of the gap came from silicon, clocks, placement, or software.
+At batch 1 the devices delivered nearly identical throughput, 94 and 95 tokens/s. Their loaded-model idle readings already differed by 116 W. At batch 1 the four full-request measurements ranged from 2.4875 to 2.8440 J/token on B300 SXM6 AC and 1.4079 to 1.4332 on H200. The decode-only ranges were 2.4891–2.8496 and 1.4106–1.4360, respectively. Loaded-idle power was about 95% of mean request power on B300 (231.43/244.40 W) and 85% on H200 (115.11/135.36 W). Those ratios compare separately measured windows. Attributing a fraction of request energy to idle would require assuming the idle draw persisted during execution. They cannot establish how much of the gap came from silicon, clocks, placement, or software.
 
 ## Where a token enters the denominator
 

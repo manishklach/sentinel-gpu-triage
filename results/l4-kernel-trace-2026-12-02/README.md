@@ -9,7 +9,7 @@ The seven-launch integer canary returned 7 in all 1,024 lanes, and CUPTI recorde
 | Batch 1 | 1,029 | 26.61 | 23.29% | 2.14 | 37.70 |
 | Batch 8 | 1,053 | 23.50 | 30.61% | 2.37 | 38.24 |
 
-One decode step generated one token per sequence. The eight-sequence step took just 24 additional launches. CUPTI recorded no memory-copy activities within either step. Coverage merges the recorded activity intervals across streams. Uncovered time can include host dispatch, synchronization, tracing overhead or unobserved GPU activity. This packet cannot determine which caused a particular gap. Launch dimensions, registers per thread and shared memory describe resource allocation. Achieved occupancy, Tensor Core activity and DRAM bandwidth require a separate counter pass.
+One decode step generated one token per sequence. The eight-sequence step issued 24 additional launches. Its shorter elapsed time is a single observation per batch. Repeated, counterbalanced runs would be needed to distinguish a batching effect from run variation. CUPTI recorded no memory-copy activities within either step. Coverage merges the recorded activity intervals across streams. Uncovered time can include host dispatch, synchronization, tracing overhead or unobserved GPU activity. This packet cannot determine which caused a particular gap. Launch dimensions, registers per thread and shared memory describe resource allocation. Achieved occupancy, Tensor Core activity and DRAM bandwidth require a separate counter pass.
 
 ## Paired timing
 
