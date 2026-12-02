@@ -1,0 +1,2 @@
+{"kind":"nvml_inventory","devices":1}
+{"kind":"nvml_snapshot","unix_s":1796233809,"nvml_index":0,"uuid":"allocation-gpu-0","pci_bus_id":"00000000:D1:00.0","ecc_volatile_corrected":{"status":"Not Supported","nvml_code":3},"ecc_volatile_uncorrected":{"status":"Not Supported","nvml_code":3},"ecc_aggregate_corrected":{"status":"Not Supported","nvml_code":3},"ecc_aggregate_uncorrected":{"status":"Not Supported","nvml_code":3},"pcie_replay_count":0,"correctable_remapped_rows":0,"uncorrectable_remapped_rows":0,"remap_pending":0,"remap_failed":0}

@@ -1,0 +1,69 @@
+{
+  "gpu": "NVIDIA A40",
+  "median_ms": 0.0103679998,
+  "p95_ms": 0.0115200002,
+  "min_ms": 0.00972799957,
+  "max_ms": 0.011744,
+  "before": {
+    "kind": "nvml_snapshot",
+    "unix_s": 1796233809,
+    "nvml_index": 0,
+    "uuid": "allocation-gpu-0",
+    "pci_bus_id": "00000000:D1:00.0",
+    "ecc_volatile_corrected": {
+      "status": "Not Supported",
+      "nvml_code": 3
+    },
+    "ecc_volatile_uncorrected": {
+      "status": "Not Supported",
+      "nvml_code": 3
+    },
+    "ecc_aggregate_corrected": {
+      "status": "Not Supported",
+      "nvml_code": 3
+    },
+    "ecc_aggregate_uncorrected": {
+      "status": "Not Supported",
+      "nvml_code": 3
+    },
+    "pcie_replay_count": 0,
+    "correctable_remapped_rows": 0,
+    "uncorrectable_remapped_rows": 0,
+    "remap_pending": 0,
+    "remap_failed": 0
+  },
+  "after": {
+    "kind": "nvml_snapshot",
+    "unix_s": 1796233809,
+    "nvml_index": 0,
+    "uuid": "allocation-gpu-0",
+    "pci_bus_id": "00000000:D1:00.0",
+    "ecc_volatile_corrected": {
+      "status": "Not Supported",
+      "nvml_code": 3
+    },
+    "ecc_volatile_uncorrected": {
+      "status": "Not Supported",
+      "nvml_code": 3
+    },
+    "ecc_aggregate_corrected": {
+      "status": "Not Supported",
+      "nvml_code": 3
+    },
+    "ecc_aggregate_uncorrected": {
+      "status": "Not Supported",
+      "nvml_code": 3
+    },
+    "pcie_replay_count": 0,
+    "correctable_remapped_rows": 0,
+    "uncorrectable_remapped_rows": 0,
+    "remap_pending": 0,
+    "remap_failed": 0
+  },
+  "ring": {
+    "kind": "log_unavailable",
+    "source": "linux_kernel_ring",
+    "errno": 1,
+    "reason": "Operation not permitted"
+  }
+}

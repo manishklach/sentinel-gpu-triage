@@ -1,0 +1,2 @@
+name, uuid, pci.bus_id, driver_version
+NVIDIA A40, allocation-gpu-0, 00000000:D1:00.0, 595.112.07
