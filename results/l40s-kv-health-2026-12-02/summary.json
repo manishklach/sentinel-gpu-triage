@@ -1,0 +1,163 @@
+{
+  "health": {
+    "uuid": "GPU-8ed2baab-c50d-89c6-95f5-3c08f9e13df8",
+    "probe_counts": {
+      "healthy": 24,
+      "failed": 0,
+      "unobserved": 0
+    },
+    "interval_ns": {
+      "healthy": 5597788829,
+      "failed": 0,
+      "unobserved": 111569284
+    },
+    "coverage_pct": 98.04585240946858,
+    "observed_availability_pct": 100.0
+  },
+  "kv_cache": {
+    "1": {
+      "prefill": {
+        "bytes": 1572864,
+        "positions_per_sequence": 128,
+        "bytes_per_cached_token": 12288.0,
+        "layers": 24
+      },
+      "end": {
+        "bytes": 3133440,
+        "positions_per_sequence": 255,
+        "bytes_per_cached_token": 12288.0,
+        "layers": 24
+      }
+    },
+    "8": {
+      "prefill": {
+        "bytes": 12582912,
+        "positions_per_sequence": 128,
+        "bytes_per_cached_token": 12288.0,
+        "layers": 24
+      },
+      "end": {
+        "bytes": 25067520,
+        "positions_per_sequence": 255,
+        "bytes_per_cached_token": 12288.0,
+        "layers": 24
+      }
+    }
+  },
+  "performance": [
+    {
+      "batch": 1,
+      "aggregate_output_tokens_s": 89.86839592763414,
+      "model_ttft_ms": {
+        "n": 2,
+        "mean": 19.725464000000002,
+        "p50": 16.051357,
+        "p95": 23.399571,
+        "max": 23.399571
+      },
+      "mean_decode_step_ms": 11.05968088976378,
+      "gpu_inter_token_ms": {
+        "n": 254,
+        "mean": 11.058125225577767,
+        "p50": 10.995552062988281,
+        "p95": 11.458656311035156,
+        "max": 21.74492835998535
+      },
+      "device_samples": {
+        "gpu_active_pct": {
+          "n": 11,
+          "mean": 36.45454545454545,
+          "p50": 36.0,
+          "p95": 40.0,
+          "max": 40.0
+        },
+        "memory_active_pct": {
+          "n": 11,
+          "mean": 15.272727272727273,
+          "p50": 15.0,
+          "p95": 16.0,
+          "max": 16.0
+        },
+        "vram_used_pct": {
+          "n": 11,
+          "mean": 5.462972727272727,
+          "p50": 5.4847,
+          "p95": 5.4847,
+          "max": 5.4847
+        },
+        "pcie.tx_kbps": {
+          "n": 11,
+          "mean": 25594.363636363636,
+          "p50": 25195.0,
+          "p95": 29541.0,
+          "max": 29541.0
+        },
+        "pcie.rx_kbps": {
+          "n": 11,
+          "mean": 151863.81818181818,
+          "p50": 148144.0,
+          "p95": 177343.0,
+          "max": 177343.0
+        }
+      },
+      "unavailable_counts": {}
+    },
+    {
+      "batch": 8,
+      "aggregate_output_tokens_s": 723.6387156613443,
+      "model_ttft_ms": {
+        "n": 2,
+        "mean": 19.5639815,
+        "p50": 19.159157,
+        "p95": 19.968806,
+        "max": 19.968806
+      },
+      "mean_decode_step_ms": 10.988242488188977,
+      "gpu_inter_token_ms": {
+        "n": 254,
+        "mean": 10.988723540869286,
+        "p50": 10.738688468933105,
+        "p95": 11.612288475036621,
+        "max": 18.621631622314453
+      },
+      "device_samples": {
+        "gpu_active_pct": {
+          "n": 12,
+          "mean": 40.5,
+          "p50": 42.0,
+          "p95": 42.0,
+          "max": 42.0
+        },
+        "memory_active_pct": {
+          "n": 12,
+          "mean": 15.5,
+          "p50": 16.0,
+          "p95": 16.0,
+          "max": 16.0
+        },
+        "vram_used_pct": {
+          "n": 12,
+          "mean": 5.4723749999999995,
+          "p50": 5.4803,
+          "p95": 5.4847,
+          "max": 5.4847
+        },
+        "pcie.tx_kbps": {
+          "n": 12,
+          "mean": 26427.666666666668,
+          "p50": 27246.0,
+          "p95": 28320.0,
+          "max": 28320.0
+        },
+        "pcie.rx_kbps": {
+          "n": 12,
+          "mean": 162979.58333333334,
+          "p50": 157812.0,
+          "p95": 237353.0,
+          "max": 237353.0
+        }
+      },
+      "unavailable_counts": {}
+    }
+  ]
+}

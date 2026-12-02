@@ -254,3 +254,7 @@ The native NVML sampler records device GPU-active time (%), memory read/write ac
 These four-repeat archives contain the synchronized start, first-token and end boundaries. Per-token tail latency and utilization samples require a new instrumented run.
 
 Two repeats per batch on one A40 placement validated per-token events, all five NVML fields, and provider-reported location. Runpod assigned CA-MTL-1 in NORTH_AMERICA. [A40 latency, utilization, PCIe bandwidth and placement](results/a40-inference-performance-2026-12-02/README.md)
+
+### KV cache and observed GPU availability
+
+Pass `--kv-cache --performance` to the single-GPU inference benchmark to capture per-layer KV tensor payloads and UUID-scoped health probes alongside tokens/s and model TTFT. Build the C NVML adapter with `make build/libtriage_nvml.so` first. Replay the raw packet with `python results/cache_health.py evidence.json`. The collector supports standard key/value tensors shaped [batch, heads, positions, head dimension]. The replay currently validates FP16. [L40S measurements, accounting method and observation coverage](results/l40s-kv-health-2026-12-02/README.md)
