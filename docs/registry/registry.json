@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "evidence_revision": "20fb0fcd0d3baf52dad05d369360e7d65fa3827e",
+  "evidence_revision": "b0faa9ac9bd70014bcdd4800ba395fd6aeef768b",
   "provider": "Runpod",
   "batch": 8,
   "headline_repeats": [
@@ -103,10 +103,10 @@
         }
       },
       "verification": "MATCH",
-      "card_url": "https://github.com/manishklach/sentinel-telemetry/blob/20fb0fcd0d3baf52dad05d369360e7d65fa3827e/results/matched-token-energy-2026-12-02/h200/card.md",
-      "evidence_url": "https://raw.githubusercontent.com/manishklach/sentinel-telemetry/20fb0fcd0d3baf52dad05d369360e7d65fa3827e/results/matched-token-energy-2026-12-02/h200/evidence.json",
-      "placement_url": "https://github.com/manishklach/sentinel-telemetry/blob/20fb0fcd0d3baf52dad05d369360e7d65fa3827e/results/matched-token-energy-2026-12-02/h200/placement.json",
-      "bundle_url": "https://github.com/manishklach/sentinel-telemetry/tree/20fb0fcd0d3baf52dad05d369360e7d65fa3827e/results/matched-token-energy-2026-12-02/h200"
+      "card_url": "https://github.com/manishklach/sentinel-telemetry/blob/b0faa9ac9bd70014bcdd4800ba395fd6aeef768b/results/matched-token-energy-2026-12-02/h200/card.md",
+      "evidence_url": "https://raw.githubusercontent.com/manishklach/sentinel-telemetry/b0faa9ac9bd70014bcdd4800ba395fd6aeef768b/results/matched-token-energy-2026-12-02/h200/evidence.json",
+      "placement_url": "https://github.com/manishklach/sentinel-telemetry/blob/b0faa9ac9bd70014bcdd4800ba395fd6aeef768b/results/matched-token-energy-2026-12-02/h200/placement.json",
+      "bundle_url": "https://github.com/manishklach/sentinel-telemetry/tree/b0faa9ac9bd70014bcdd4800ba395fd6aeef768b/results/matched-token-energy-2026-12-02/h200"
     },
     {
       "card": {
@@ -198,10 +198,10 @@
         }
       },
       "verification": "MATCH",
-      "card_url": "https://github.com/manishklach/sentinel-telemetry/blob/20fb0fcd0d3baf52dad05d369360e7d65fa3827e/results/matched-token-energy-2026-12-02/b300-ac/card.md",
-      "evidence_url": "https://raw.githubusercontent.com/manishklach/sentinel-telemetry/20fb0fcd0d3baf52dad05d369360e7d65fa3827e/results/matched-token-energy-2026-12-02/b300-ac/evidence.json",
-      "placement_url": "https://github.com/manishklach/sentinel-telemetry/blob/20fb0fcd0d3baf52dad05d369360e7d65fa3827e/results/matched-token-energy-2026-12-02/b300-ac/placement.json",
-      "bundle_url": "https://github.com/manishklach/sentinel-telemetry/tree/20fb0fcd0d3baf52dad05d369360e7d65fa3827e/results/matched-token-energy-2026-12-02/b300-ac"
+      "card_url": "https://github.com/manishklach/sentinel-telemetry/blob/b0faa9ac9bd70014bcdd4800ba395fd6aeef768b/results/matched-token-energy-2026-12-02/b300-ac/card.md",
+      "evidence_url": "https://raw.githubusercontent.com/manishklach/sentinel-telemetry/b0faa9ac9bd70014bcdd4800ba395fd6aeef768b/results/matched-token-energy-2026-12-02/b300-ac/evidence.json",
+      "placement_url": "https://github.com/manishklach/sentinel-telemetry/blob/b0faa9ac9bd70014bcdd4800ba395fd6aeef768b/results/matched-token-energy-2026-12-02/b300-ac/placement.json",
+      "bundle_url": "https://github.com/manishklach/sentinel-telemetry/tree/b0faa9ac9bd70014bcdd4800ba395fd6aeef768b/results/matched-token-energy-2026-12-02/b300-ac"
     },
     {
       "card": {
@@ -391,10 +391,10 @@
         }
       },
       "verification": "MATCH",
-      "card_url": "https://github.com/manishklach/sentinel-telemetry/blob/20fb0fcd0d3baf52dad05d369360e7d65fa3827e/results/l40s-dress-rehearsal-2026-12-02/card.md",
-      "evidence_url": "https://raw.githubusercontent.com/manishklach/sentinel-telemetry/20fb0fcd0d3baf52dad05d369360e7d65fa3827e/results/l40s-dress-rehearsal-2026-12-02/evidence.json",
-      "placement_url": "https://github.com/manishklach/sentinel-telemetry/blob/20fb0fcd0d3baf52dad05d369360e7d65fa3827e/results/l40s-dress-rehearsal-2026-12-02/placement.json",
-      "bundle_url": "https://github.com/manishklach/sentinel-telemetry/tree/20fb0fcd0d3baf52dad05d369360e7d65fa3827e/results/l40s-dress-rehearsal-2026-12-02"
+      "card_url": "https://github.com/manishklach/sentinel-telemetry/blob/b0faa9ac9bd70014bcdd4800ba395fd6aeef768b/results/l40s-dress-rehearsal-2026-12-02/card.md",
+      "evidence_url": "https://raw.githubusercontent.com/manishklach/sentinel-telemetry/b0faa9ac9bd70014bcdd4800ba395fd6aeef768b/results/l40s-dress-rehearsal-2026-12-02/evidence.json",
+      "placement_url": "https://github.com/manishklach/sentinel-telemetry/blob/b0faa9ac9bd70014bcdd4800ba395fd6aeef768b/results/l40s-dress-rehearsal-2026-12-02/placement.json",
+      "bundle_url": "https://github.com/manishklach/sentinel-telemetry/tree/b0faa9ac9bd70014bcdd4800ba395fd6aeef768b/results/l40s-dress-rehearsal-2026-12-02"
     }
   ],
   "diagnostics": [
@@ -480,8 +480,8 @@
         "original_archive_sha256": "f51031cf5984466070fce191334065769c339e7461b5a90ef94574bacd41ba69"
       },
       "verification": "MATCH",
-      "evidence_url": "https://raw.githubusercontent.com/manishklach/sentinel-telemetry/20fb0fcd0d3baf52dad05d369360e7d65fa3827e/results/native-a40-2026-12-02/bundle/kernel.ndjson",
-      "bundle_url": "https://github.com/manishklach/sentinel-telemetry/tree/20fb0fcd0d3baf52dad05d369360e7d65fa3827e/results/native-a40-2026-12-02/bundle"
+      "evidence_url": "https://raw.githubusercontent.com/manishklach/sentinel-telemetry/b0faa9ac9bd70014bcdd4800ba395fd6aeef768b/results/native-a40-2026-12-02/bundle/kernel.ndjson",
+      "bundle_url": "https://github.com/manishklach/sentinel-telemetry/tree/b0faa9ac9bd70014bcdd4800ba395fd6aeef768b/results/native-a40-2026-12-02/bundle"
     },
     {
       "summary": {
@@ -540,8 +540,8 @@
         "original_archive_sha256": "d12caf8b1ec69d419ee9534d045db580f4ee8707067b78c0455aa602f574d80b"
       },
       "verification": "MATCH",
-      "evidence_url": "https://raw.githubusercontent.com/manishklach/sentinel-telemetry/20fb0fcd0d3baf52dad05d369360e7d65fa3827e/results/native-h200-b300-2026-12-02/h200/bundle/kernel.ndjson",
-      "bundle_url": "https://github.com/manishklach/sentinel-telemetry/tree/20fb0fcd0d3baf52dad05d369360e7d65fa3827e/results/native-h200-b300-2026-12-02/h200/bundle"
+      "evidence_url": "https://raw.githubusercontent.com/manishklach/sentinel-telemetry/b0faa9ac9bd70014bcdd4800ba395fd6aeef768b/results/native-h200-b300-2026-12-02/h200/bundle/kernel.ndjson",
+      "bundle_url": "https://github.com/manishklach/sentinel-telemetry/tree/b0faa9ac9bd70014bcdd4800ba395fd6aeef768b/results/native-h200-b300-2026-12-02/h200/bundle"
     },
     {
       "summary": {
@@ -600,8 +600,8 @@
         "original_archive_sha256": "2646b98cb33194c0f8c20092cf5fc8574b425cf1d22cc13f144f32c1fb6c319f"
       },
       "verification": "MATCH",
-      "evidence_url": "https://raw.githubusercontent.com/manishklach/sentinel-telemetry/20fb0fcd0d3baf52dad05d369360e7d65fa3827e/results/native-h200-b300-2026-12-02/b300-ac/bundle/kernel.ndjson",
-      "bundle_url": "https://github.com/manishklach/sentinel-telemetry/tree/20fb0fcd0d3baf52dad05d369360e7d65fa3827e/results/native-h200-b300-2026-12-02/b300-ac/bundle"
+      "evidence_url": "https://raw.githubusercontent.com/manishklach/sentinel-telemetry/b0faa9ac9bd70014bcdd4800ba395fd6aeef768b/results/native-h200-b300-2026-12-02/b300-ac/bundle/kernel.ndjson",
+      "bundle_url": "https://github.com/manishklach/sentinel-telemetry/tree/b0faa9ac9bd70014bcdd4800ba395fd6aeef768b/results/native-h200-b300-2026-12-02/b300-ac/bundle"
     }
   ],
   "exclusions": [
@@ -636,6 +636,22 @@
       "disposition": "No measurement; successful retry included",
       "reason": "Strict C11 compilation required a glibc feature declaration for dynamic symbol lookup. The first allocation ended before kernel measurement.",
       "source": "results/native-a40-2026-12-02/README.md"
+    },
+    {
+      "scope": "Allocation",
+      "campaign": "H200 GPU Lottery pilot",
+      "item": "H200 · US-NC-1",
+      "disposition": "Excluded: no verified bundle",
+      "reason": "Distinct-device identity gate passed. Budget watchdog terminated the pod before archive recovery.",
+      "source": "results/h200-lottery-pilot-2026-12-02/README.md"
+    },
+    {
+      "scope": "Allocation",
+      "campaign": "H200 GPU Lottery pilot",
+      "item": "H200 · US-GA-2",
+      "disposition": "Excluded: no verified bundle",
+      "reason": "Distinct-device identity gate passed. Budget watchdog terminated the pod before archive recovery.",
+      "source": "results/h200-lottery-pilot-2026-12-02/README.md"
     }
   ]
 }

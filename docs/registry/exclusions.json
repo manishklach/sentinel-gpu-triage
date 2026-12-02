@@ -30,5 +30,21 @@
     "disposition": "No measurement; successful retry included",
     "reason": "Strict C11 compilation required a glibc feature declaration for dynamic symbol lookup. The first allocation ended before kernel measurement.",
     "source": "results/native-a40-2026-12-02/README.md"
+  },
+  {
+    "scope": "Allocation",
+    "campaign": "H200 GPU Lottery pilot",
+    "item": "H200 · US-NC-1",
+    "disposition": "Excluded: no verified bundle",
+    "reason": "Distinct-device identity gate passed. Budget watchdog terminated the pod before archive recovery.",
+    "source": "results/h200-lottery-pilot-2026-12-02/README.md"
+  },
+  {
+    "scope": "Allocation",
+    "campaign": "H200 GPU Lottery pilot",
+    "item": "H200 · US-GA-2",
+    "disposition": "Excluded: no verified bundle",
+    "reason": "Distinct-device identity gate passed. Budget watchdog terminated the pod before archive recovery.",
+    "source": "results/h200-lottery-pilot-2026-12-02/README.md"
   }
 ]

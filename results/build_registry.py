@@ -10,7 +10,7 @@ from verify_rehearsal_card import verify_rehearsal
 ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "docs/registry"
 # Pin public evidence links to the reviewed archive revision.
-REV = "20fb0fcd0d3baf52dad05d369360e7d65fa3827e"
+REV = "b0faa9ac9bd70014bcdd4800ba395fd6aeef768b"
 WEB = f"https://github.com/manishklach/sentinel-telemetry/blob/{REV}/"
 RAW = f"https://raw.githubusercontent.com/manishklach/sentinel-telemetry/{REV}/"
 SOURCES = [
