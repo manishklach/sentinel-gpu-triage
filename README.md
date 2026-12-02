@@ -284,3 +284,9 @@ build/nvidia-kernel-log > visible-kernel-events.ndjson
 The [live A40 validation](results/native-a40-2026-12-02/README.md) includes all 32 CUDA-event durations, both reliability snapshots, the kernel-ring permission result and a replayable inventory.
 
 [H200 and B300 SXM6 AC native diagnostics](results/native-h200-b300-2026-12-02/README.md) add matched kernel timings and readable ECC totals on one placement per GPU.
+
+### A 4 MiB kernel on three rented GPUs
+
+Over 32 launches per allocation, median GPU-event time was 10.368 µs on A40, 9.824 µs on H200 and 9.696 µs on B300 SXM6 AC. All three final readbacks passed. Both H200 and B300 exposed four ECC totals with zero readings; the A40 returned unsupported. All three containers denied kernel-ring access. [Technical field note and counter availability graph](docs/blog/ten-microseconds.md) · [GPU Lottery registry](docs/registry/README.md)
+
+![All native kernel timings for the A40, H200 and B300 SXM6 AC allocations](docs/blog/native-kernel-times.png)

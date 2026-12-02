@@ -209,3 +209,5 @@ The first packet lets you inspect a large slowdown under a constant enforced lim
 ## Inference energy field notes
 
 A longer inference trial measured gross energy per output token across two batch sizes on H200 and B300. The companion articles cover the hardware results and the counter replay. [What did one generated token cost?](what-did-one-token-cost.md) · [From a millijoule counter to a reproducible token measurement](replaying-a-token.md)
+
+The native diagnostic follow-up measures 32 kernel launches per placement on A40, H200 and B300 SXM6 AC and records which reliability counters and logs the containers exposed. [Timing distributions and ECC availability](ten-microseconds.md)

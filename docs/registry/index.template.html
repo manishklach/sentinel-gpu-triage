@@ -6,6 +6,8 @@
 <div class="actions"><button class="download" id="download">Download registry JSON</button><span id="count"></span></div>
 <div class="scroll"><table aria-label="Sortable GPU allocation measurements"><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table></div>
 <details><summary>Methods and coverage</summary><p>Default order is acquisition time. Select a column heading to sort. The cards show repeat 1, repeats 2–8 and all eight at batches 1 and 8. J/token includes prefill and device idle draw. Inter-token p95 pools adjacent token-ready intervals. Idle watts come from a separate loaded-model window. Cost uses the archived hourly quote and continuous measured throughput. A dash means the quote is absent from that card.</p><p>Each card passed independent replay. Both retrospective packets lack a physical GPU UUID; the rehearsal uses an allocation-scoped alias. There is one placement per model and no within-model spread estimate.</p></details>
+<h2>Native GPU diagnostics</h2><p>Each rental ran 32 timed launches of the same 4 MiB store kernel. ECC cells show before / after readings. Select a timing column to sort.</p>
+<div class="scroll"><table aria-label="Native diagnostic allocations"><thead><tr><th>GPU</th><th>Data center</th><th data-key="median_ms"><button>Median (µs)</button></th><th data-key="p95_ms"><button>p95 (µs)</button></th><th>Volatile corrected</th><th>Volatile uncorrected</th><th>Aggregate corrected</th><th>Aggregate uncorrected</th><th>Kernel ring</th><th>Evidence</th></tr></thead><tbody id="diag"></tbody></table></div>
 <h2 id="exclusions">Exclusions log</h2><p>Recorded exclusions and unavailable measurements for the campaigns represented above.</p><div id="log"></div>
 <script id="dataset" type="application/json">__REGISTRY_JSON__</script>
 <script>
@@ -19,10 +21,31 @@ function render(){
  const body=document.getElementById('rows');body.replaceChildren();
  const sorted=[...records].sort((a,b)=>{const x=a[sortKey],y=b[sortKey];if(x===null||y===null)return Number(x===null)-Number(y===null);return direction*(typeof x==='number'?x-y:x.localeCompare(y))});
  for(const r of sorted){const tr=element('tr');for(const [label,key,digits] of columns){const td=element('td');if(key==='gpu'){td.append(link(r.gpu,r.e.card_url))}else if(key==='links'){td.className='source';td.append(link('Raw',r.e.evidence_url),' · ',link('Bundle',r.e.bundle_url),element('small','Replay: '+r.e.verification))}else if(digits!==undefined){td.className='number';td.textContent=r[key]===null?'—':r[key].toFixed(digits)}else{td.textContent=key==='date'?r.date.slice(0,16).replace('T',' '):r[key]}tr.append(td)}body.append(tr)}
- for(const th of document.querySelectorAll('th[data-key]'))th.setAttribute('aria-sort',th.dataset.key===sortKey?(direction===1?'ascending':'descending'):'none');
+ for(const th of document.querySelectorAll('#head th[data-key]'))th.setAttribute('aria-sort',th.dataset.key===sortKey?(direction===1?'ascending':'descending'):'none');
 }
 for(const [label,key] of columns){const th=element('th');th.scope='col';if(key==='links')th.textContent=label;else{th.dataset.key=key;const b=element('button',label);b.setAttribute('aria-label',label);b.onclick=()=>{direction=sortKey===key?-direction:1;sortKey=key;render()};th.append(b)}document.getElementById('head').append(th)}
-render();document.getElementById('count').textContent=records.length+' verified allocations';
+render();document.getElementById('count').textContent=records.length+' inference allocations · '+data.diagnostics.length+' diagnostic allocations';
+const diagnosticTable=document.querySelector('table[aria-label="Native diagnostic allocations"]');
+function renderDiagnostics(key,dir){
+ const body=document.getElementById('diag');body.replaceChildren();
+ const sorted=data.diagnostics.slice();
+ if(key)sorted.sort((a,b)=>dir*(a.summary[key]-b.summary[key]));
+ for(const d of sorted){
+  const s=d.summary,tr=element('tr');
+  const values=[s.gpu,d.placement.data_center,(1000*s.median_ms).toFixed(3),(1000*s.p95_ms).toFixed(3)];
+  const display=v=>typeof v==='number'?String(v):v.status;
+  for(const f of ['ecc_volatile_corrected','ecc_volatile_uncorrected','ecc_aggregate_corrected','ecc_aggregate_uncorrected'])
+   values.push(display(s.before[f])+' / '+display(s.after[f]));
+  values.push(s.ring.kind==='log_unavailable'?s.ring.reason:s.ring.matches+' matches');
+  for(const v of values)tr.append(element('td',v));
+  const td=element('td');td.append(link('Timings',d.evidence_url),' · ',link('Bundle',d.bundle_url));tr.append(td);body.append(tr);
+ }
+ for(const th of diagnosticTable.querySelectorAll('[data-key]'))
+  th.setAttribute('aria-sort',key===th.dataset.key?(dir===1?'ascending':'descending'):'none');
+}
+for(const th of diagnosticTable.querySelectorAll('[data-key]'))
+ th.querySelector('button').onclick=()=>renderDiagnostics(th.dataset.key,th.getAttribute('aria-sort')==='ascending'?-1:1);
+renderDiagnostics(null,1);
 for(const x of data.exclusions){const p=element('p');p.append(element('strong',x.item+' · '+x.disposition),element('br'),x.reason,' ',link('Source','https://github.com/manishklach/sentinel-telemetry/blob/'+data.evidence_revision+'/'+x.source));document.getElementById('log').append(p)}
 document.getElementById('download').onclick=()=>{const url=URL.createObjectURL(new Blob([document.getElementById('dataset').textContent],{type:'application/json'}));const a=link('Download',url);a.download='registry.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 </script></main></body></html>

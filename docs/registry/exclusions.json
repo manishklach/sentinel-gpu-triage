@@ -1,5 +1,34 @@
 [
-  {"scope":"Allocation","campaign":"Matched-stack H200 / B300","item":"First B300 AC request","disposition":"Excluded from AC comparison","reason":"Runpod accepted the AC request. The device reported SXM6 PC during post-run identity verification. The subsequent AC allocation verified on-device supplies the retrospective card.","source":"results/matched-token-energy-2026-12-02/README.md"},
-  {"scope":"Measurement","campaign":"L40S rehearsal","item":"GEMM throttle fraction","disposition":"Field unavailable; card retained","reason":"Both attempts exceeded the counter delta bound. Both packets were retained; the card uses the second attempt for throughput and clocks.","source":"results/l40s-dress-rehearsal-2026-12-02/card.md"},
-  {"scope":"Measurement","campaign":"L40S rehearsal","item":"227 DCGM field queries","disposition":"Field errors; card retained","reason":"The DCGM client could not connect to its host engine. The public bundle preserves each query status.","source":"results/l40s-dress-rehearsal-2026-12-02/dcgm.json"}
+  {
+    "scope": "Allocation",
+    "campaign": "Matched-stack H200 / B300",
+    "item": "First B300 AC request",
+    "disposition": "Excluded from AC comparison",
+    "reason": "Runpod accepted the AC request. The device reported SXM6 PC during post-run identity verification. The subsequent AC allocation verified on-device supplies the retrospective card.",
+    "source": "results/matched-token-energy-2026-12-02/README.md"
+  },
+  {
+    "scope": "Measurement",
+    "campaign": "L40S rehearsal",
+    "item": "GEMM throttle fraction",
+    "disposition": "Field unavailable; card retained",
+    "reason": "Both attempts exceeded the counter delta bound. Both packets were retained; the card uses the second attempt for throughput and clocks.",
+    "source": "results/l40s-dress-rehearsal-2026-12-02/card.md"
+  },
+  {
+    "scope": "Measurement",
+    "campaign": "L40S rehearsal",
+    "item": "227 DCGM field queries",
+    "disposition": "Field errors; card retained",
+    "reason": "The DCGM client could not connect to its host engine. The public bundle preserves each query status.",
+    "source": "results/l40s-dress-rehearsal-2026-12-02/dcgm.json"
+  },
+  {
+    "scope": "Allocation",
+    "campaign": "Native A40 diagnostic validation",
+    "item": "First A40 build attempt",
+    "disposition": "No measurement; successful retry included",
+    "reason": "Strict C11 compilation required a glibc feature declaration for dynamic symbol lookup. The first allocation ended before kernel measurement.",
+    "source": "results/native-a40-2026-12-02/README.md"
+  }
 ]

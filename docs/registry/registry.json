@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "evidence_revision": "f85fd6f23cce58826a0000c292f8d95f95ca915c",
+  "evidence_revision": "20fb0fcd0d3baf52dad05d369360e7d65fa3827e",
   "provider": "Runpod",
   "batch": 8,
   "headline_repeats": [
@@ -103,10 +103,10 @@
         }
       },
       "verification": "MATCH",
-      "card_url": "https://github.com/manishklach/sentinel-telemetry/blob/f85fd6f23cce58826a0000c292f8d95f95ca915c/results/matched-token-energy-2026-12-02/h200/card.md",
-      "evidence_url": "https://raw.githubusercontent.com/manishklach/sentinel-telemetry/f85fd6f23cce58826a0000c292f8d95f95ca915c/results/matched-token-energy-2026-12-02/h200/evidence.json",
-      "placement_url": "https://github.com/manishklach/sentinel-telemetry/blob/f85fd6f23cce58826a0000c292f8d95f95ca915c/results/matched-token-energy-2026-12-02/h200/placement.json",
-      "bundle_url": "https://github.com/manishklach/sentinel-telemetry/tree/f85fd6f23cce58826a0000c292f8d95f95ca915c/results/matched-token-energy-2026-12-02/h200"
+      "card_url": "https://github.com/manishklach/sentinel-telemetry/blob/20fb0fcd0d3baf52dad05d369360e7d65fa3827e/results/matched-token-energy-2026-12-02/h200/card.md",
+      "evidence_url": "https://raw.githubusercontent.com/manishklach/sentinel-telemetry/20fb0fcd0d3baf52dad05d369360e7d65fa3827e/results/matched-token-energy-2026-12-02/h200/evidence.json",
+      "placement_url": "https://github.com/manishklach/sentinel-telemetry/blob/20fb0fcd0d3baf52dad05d369360e7d65fa3827e/results/matched-token-energy-2026-12-02/h200/placement.json",
+      "bundle_url": "https://github.com/manishklach/sentinel-telemetry/tree/20fb0fcd0d3baf52dad05d369360e7d65fa3827e/results/matched-token-energy-2026-12-02/h200"
     },
     {
       "card": {
@@ -198,10 +198,10 @@
         }
       },
       "verification": "MATCH",
-      "card_url": "https://github.com/manishklach/sentinel-telemetry/blob/f85fd6f23cce58826a0000c292f8d95f95ca915c/results/matched-token-energy-2026-12-02/b300-ac/card.md",
-      "evidence_url": "https://raw.githubusercontent.com/manishklach/sentinel-telemetry/f85fd6f23cce58826a0000c292f8d95f95ca915c/results/matched-token-energy-2026-12-02/b300-ac/evidence.json",
-      "placement_url": "https://github.com/manishklach/sentinel-telemetry/blob/f85fd6f23cce58826a0000c292f8d95f95ca915c/results/matched-token-energy-2026-12-02/b300-ac/placement.json",
-      "bundle_url": "https://github.com/manishklach/sentinel-telemetry/tree/f85fd6f23cce58826a0000c292f8d95f95ca915c/results/matched-token-energy-2026-12-02/b300-ac"
+      "card_url": "https://github.com/manishklach/sentinel-telemetry/blob/20fb0fcd0d3baf52dad05d369360e7d65fa3827e/results/matched-token-energy-2026-12-02/b300-ac/card.md",
+      "evidence_url": "https://raw.githubusercontent.com/manishklach/sentinel-telemetry/20fb0fcd0d3baf52dad05d369360e7d65fa3827e/results/matched-token-energy-2026-12-02/b300-ac/evidence.json",
+      "placement_url": "https://github.com/manishklach/sentinel-telemetry/blob/20fb0fcd0d3baf52dad05d369360e7d65fa3827e/results/matched-token-energy-2026-12-02/b300-ac/placement.json",
+      "bundle_url": "https://github.com/manishklach/sentinel-telemetry/tree/20fb0fcd0d3baf52dad05d369360e7d65fa3827e/results/matched-token-energy-2026-12-02/b300-ac"
     },
     {
       "card": {
@@ -391,10 +391,217 @@
         }
       },
       "verification": "MATCH",
-      "card_url": "https://github.com/manishklach/sentinel-telemetry/blob/f85fd6f23cce58826a0000c292f8d95f95ca915c/results/l40s-dress-rehearsal-2026-12-02/card.md",
-      "evidence_url": "https://raw.githubusercontent.com/manishklach/sentinel-telemetry/f85fd6f23cce58826a0000c292f8d95f95ca915c/results/l40s-dress-rehearsal-2026-12-02/evidence.json",
-      "placement_url": "https://github.com/manishklach/sentinel-telemetry/blob/f85fd6f23cce58826a0000c292f8d95f95ca915c/results/l40s-dress-rehearsal-2026-12-02/placement.json",
-      "bundle_url": "https://github.com/manishklach/sentinel-telemetry/tree/f85fd6f23cce58826a0000c292f8d95f95ca915c/results/l40s-dress-rehearsal-2026-12-02"
+      "card_url": "https://github.com/manishklach/sentinel-telemetry/blob/20fb0fcd0d3baf52dad05d369360e7d65fa3827e/results/l40s-dress-rehearsal-2026-12-02/card.md",
+      "evidence_url": "https://raw.githubusercontent.com/manishklach/sentinel-telemetry/20fb0fcd0d3baf52dad05d369360e7d65fa3827e/results/l40s-dress-rehearsal-2026-12-02/evidence.json",
+      "placement_url": "https://github.com/manishklach/sentinel-telemetry/blob/20fb0fcd0d3baf52dad05d369360e7d65fa3827e/results/l40s-dress-rehearsal-2026-12-02/placement.json",
+      "bundle_url": "https://github.com/manishklach/sentinel-telemetry/tree/20fb0fcd0d3baf52dad05d369360e7d65fa3827e/results/l40s-dress-rehearsal-2026-12-02"
+    }
+  ],
+  "diagnostics": [
+    {
+      "summary": {
+        "gpu": "NVIDIA A40",
+        "median_ms": 0.0103679998,
+        "p95_ms": 0.0115200002,
+        "min_ms": 0.00972799957,
+        "max_ms": 0.011744,
+        "before": {
+          "kind": "nvml_snapshot",
+          "unix_s": 1796233809,
+          "nvml_index": 0,
+          "uuid": "allocation-gpu-0",
+          "pci_bus_id": "00000000:D1:00.0",
+          "ecc_volatile_corrected": {
+            "status": "Not Supported",
+            "nvml_code": 3
+          },
+          "ecc_volatile_uncorrected": {
+            "status": "Not Supported",
+            "nvml_code": 3
+          },
+          "ecc_aggregate_corrected": {
+            "status": "Not Supported",
+            "nvml_code": 3
+          },
+          "ecc_aggregate_uncorrected": {
+            "status": "Not Supported",
+            "nvml_code": 3
+          },
+          "pcie_replay_count": 0,
+          "correctable_remapped_rows": 0,
+          "uncorrectable_remapped_rows": 0,
+          "remap_pending": 0,
+          "remap_failed": 0
+        },
+        "after": {
+          "kind": "nvml_snapshot",
+          "unix_s": 1796233809,
+          "nvml_index": 0,
+          "uuid": "allocation-gpu-0",
+          "pci_bus_id": "00000000:D1:00.0",
+          "ecc_volatile_corrected": {
+            "status": "Not Supported",
+            "nvml_code": 3
+          },
+          "ecc_volatile_uncorrected": {
+            "status": "Not Supported",
+            "nvml_code": 3
+          },
+          "ecc_aggregate_corrected": {
+            "status": "Not Supported",
+            "nvml_code": 3
+          },
+          "ecc_aggregate_uncorrected": {
+            "status": "Not Supported",
+            "nvml_code": 3
+          },
+          "pcie_replay_count": 0,
+          "correctable_remapped_rows": 0,
+          "uncorrectable_remapped_rows": 0,
+          "remap_pending": 0,
+          "remap_failed": 0
+        },
+        "ring": {
+          "kind": "log_unavailable",
+          "source": "linux_kernel_ring",
+          "errno": 1,
+          "reason": "Operation not permitted"
+        }
+      },
+      "placement": {
+        "pod_id": "unlcdsftwh64u5",
+        "created_at": "2026-12-02T17:50:05.872Z",
+        "rate_usd_hour": 0.59,
+        "data_center": "CA-MTL-1",
+        "image": "runpod/pytorch:2.4.0-py3.11-cuda12.4.1-devel-ubuntu22.04",
+        "gpu_type": "NVIDIA A40",
+        "source_commit": "aa2fe349a33ce30b1384180b66aaf9d4c538001b",
+        "termination_verified_utc": "2026-12-02 17:51:33 UTC",
+        "original_archive_sha256": "f51031cf5984466070fce191334065769c339e7461b5a90ef94574bacd41ba69"
+      },
+      "verification": "MATCH",
+      "evidence_url": "https://raw.githubusercontent.com/manishklach/sentinel-telemetry/20fb0fcd0d3baf52dad05d369360e7d65fa3827e/results/native-a40-2026-12-02/bundle/kernel.ndjson",
+      "bundle_url": "https://github.com/manishklach/sentinel-telemetry/tree/20fb0fcd0d3baf52dad05d369360e7d65fa3827e/results/native-a40-2026-12-02/bundle"
+    },
+    {
+      "summary": {
+        "gpu": "NVIDIA H200",
+        "median_ms": 0.0098240003,
+        "p95_ms": 0.0104,
+        "min_ms": 0.00963199977,
+        "max_ms": 0.0108160004,
+        "before": {
+          "kind": "nvml_snapshot",
+          "unix_s": 1796234797,
+          "nvml_index": 0,
+          "uuid": "allocation-gpu-0",
+          "pci_bus_id": "00000000:18:00.0",
+          "ecc_volatile_corrected": 0,
+          "ecc_volatile_uncorrected": 0,
+          "ecc_aggregate_corrected": 0,
+          "ecc_aggregate_uncorrected": 0,
+          "pcie_replay_count": 0,
+          "correctable_remapped_rows": 0,
+          "uncorrectable_remapped_rows": 0,
+          "remap_pending": 0,
+          "remap_failed": 0
+        },
+        "after": {
+          "kind": "nvml_snapshot",
+          "unix_s": 1796234797,
+          "nvml_index": 0,
+          "uuid": "allocation-gpu-0",
+          "pci_bus_id": "00000000:18:00.0",
+          "ecc_volatile_corrected": 0,
+          "ecc_volatile_uncorrected": 0,
+          "ecc_aggregate_corrected": 0,
+          "ecc_aggregate_uncorrected": 0,
+          "pcie_replay_count": 0,
+          "correctable_remapped_rows": 0,
+          "uncorrectable_remapped_rows": 0,
+          "remap_pending": 0,
+          "remap_failed": 0
+        },
+        "ring": {
+          "kind": "log_unavailable",
+          "source": "linux_kernel_ring",
+          "errno": 1,
+          "reason": "Operation not permitted"
+        }
+      },
+      "placement": {
+        "pod_id": "5mfstjvsubauue",
+        "created_at": "2026-12-02T18:06:34.772Z",
+        "rate_usd_hour": 5.29,
+        "data_center": "US-NC-1",
+        "image": "runpod/pytorch:2.4.0-py3.11-cuda12.4.1-devel-ubuntu22.04",
+        "gpu_type": "NVIDIA H200",
+        "source_commit": "aa2fe349a33ce30b1384180b66aaf9d4c538001b",
+        "original_archive_sha256": "d12caf8b1ec69d419ee9534d045db580f4ee8707067b78c0455aa602f574d80b"
+      },
+      "verification": "MATCH",
+      "evidence_url": "https://raw.githubusercontent.com/manishklach/sentinel-telemetry/20fb0fcd0d3baf52dad05d369360e7d65fa3827e/results/native-h200-b300-2026-12-02/h200/bundle/kernel.ndjson",
+      "bundle_url": "https://github.com/manishklach/sentinel-telemetry/tree/20fb0fcd0d3baf52dad05d369360e7d65fa3827e/results/native-h200-b300-2026-12-02/h200/bundle"
+    },
+    {
+      "summary": {
+        "gpu": "NVIDIA B300 SXM6 AC",
+        "median_ms": 0.00969599979,
+        "p95_ms": 0.0111039998,
+        "min_ms": 0.0088320002,
+        "max_ms": 0.0121280001,
+        "before": {
+          "kind": "nvml_snapshot",
+          "unix_s": 1796234799,
+          "nvml_index": 0,
+          "uuid": "allocation-gpu-0",
+          "pci_bus_id": "00000000:27:00.0",
+          "ecc_volatile_corrected": 0,
+          "ecc_volatile_uncorrected": 0,
+          "ecc_aggregate_corrected": 0,
+          "ecc_aggregate_uncorrected": 0,
+          "pcie_replay_count": 0,
+          "correctable_remapped_rows": 0,
+          "uncorrectable_remapped_rows": 0,
+          "remap_pending": 0,
+          "remap_failed": 0
+        },
+        "after": {
+          "kind": "nvml_snapshot",
+          "unix_s": 1796234800,
+          "nvml_index": 0,
+          "uuid": "allocation-gpu-0",
+          "pci_bus_id": "00000000:27:00.0",
+          "ecc_volatile_corrected": 0,
+          "ecc_volatile_uncorrected": 0,
+          "ecc_aggregate_corrected": 0,
+          "ecc_aggregate_uncorrected": 0,
+          "pcie_replay_count": 0,
+          "correctable_remapped_rows": 0,
+          "uncorrectable_remapped_rows": 0,
+          "remap_pending": 0,
+          "remap_failed": 0
+        },
+        "ring": {
+          "kind": "log_unavailable",
+          "source": "linux_kernel_ring",
+          "errno": 1,
+          "reason": "Operation not permitted"
+        }
+      },
+      "placement": {
+        "pod_id": "suhi1uzl0kwt81",
+        "created_at": "2026-12-02T18:06:35.898Z",
+        "rate_usd_hour": 10.49,
+        "data_center": "US-WA-2",
+        "image": "runpod/pytorch:2.4.0-py3.11-cuda12.4.1-devel-ubuntu22.04",
+        "gpu_type": "NVIDIA B300 SXM6 AC",
+        "source_commit": "aa2fe349a33ce30b1384180b66aaf9d4c538001b",
+        "original_archive_sha256": "2646b98cb33194c0f8c20092cf5fc8574b425cf1d22cc13f144f32c1fb6c319f"
+      },
+      "verification": "MATCH",
+      "evidence_url": "https://raw.githubusercontent.com/manishklach/sentinel-telemetry/20fb0fcd0d3baf52dad05d369360e7d65fa3827e/results/native-h200-b300-2026-12-02/b300-ac/bundle/kernel.ndjson",
+      "bundle_url": "https://github.com/manishklach/sentinel-telemetry/tree/20fb0fcd0d3baf52dad05d369360e7d65fa3827e/results/native-h200-b300-2026-12-02/b300-ac/bundle"
     }
   ],
   "exclusions": [
@@ -421,6 +628,14 @@
       "disposition": "Field errors; card retained",
       "reason": "The DCGM client could not connect to its host engine. The public bundle preserves each query status.",
       "source": "results/l40s-dress-rehearsal-2026-12-02/dcgm.json"
+    },
+    {
+      "scope": "Allocation",
+      "campaign": "Native A40 diagnostic validation",
+      "item": "First A40 build attempt",
+      "disposition": "No measurement; successful retry included",
+      "reason": "Strict C11 compilation required a glibc feature declaration for dynamic symbol lookup. The first allocation ended before kernel measurement.",
+      "source": "results/native-a40-2026-12-02/README.md"
     }
   ]
 }
