@@ -1,0 +1,251 @@
+{
+  "retrospective": false,
+  "gpu": "NVIDIA H200",
+  "placement": {
+    "pod_id": "qfaa4gckf5w9qb",
+    "data_center_id": "US-GA-2",
+    "created_at": "2026-12-02T18:46:13.624Z",
+    "hourly_usd": 5.29,
+    "rate_timestamp": "2026-12-02T18:46:13.624Z",
+    "benchmark_commit": "67547b79a2cfe6d6a9334ab22972041a0e53623d",
+    "gpu_type": "NVIDIA H200",
+    "image": "runpod/pytorch:1.0.7-cu1300-torch291-ubuntu2404-cluster",
+    "image_digest": "sha256:ab2addc2916ffc72989288bd5048933c69ba6531f1d679c25afbd9eadc5a5fd5",
+    "region": "NORTH_AMERICA",
+    "gpu_alias": "pilot-9fe3d55060c607bdb85d",
+    "evidence_sha256": "ac18a7551e8ae274b81acec7beef257fffbd63f153266d3140b48d41d55466e3",
+    "public_evidence_sha256": {
+      "evidence.json": "ac18a7551e8ae274b81acec7beef257fffbd63f153266d3140b48d41d55466e3",
+      "identity.csv": "913442ab141b4b9d511b0df19a84163cfbea31ef3113665ba4ae6e00bb1488fc",
+      "probe.json": "69011fbc8816edc1ae48ab718adf3ec169c4142ce1384e3c59274157e2ddc7d8",
+      "dcgm.json": "fb09431ac91360bcfaccacff0428efa1dcbb1bbb6b41fcb8387950c58f799a6f",
+      "diagnostics.txt": "c623002be98d88651daf5bdc0329c46f33269e2e0626a6eef3bff198b432be14",
+      "topology.txt": "8364fc8f43fd91f585338f9549962d8389d859f2748e3c0317c7400377f5dbbd",
+      "kv-health.json": "b50f9294e1e42a0aa4122d620c4e56a0a6224419a1248885706e9b98ff680e99",
+      "gemm.json": "4536dafeb26cd5ba0c5d65cd35b8f9da1269272e3043dc503491820099dc2699",
+      "canary-before-gemm.json": "90b72a04780b39f2dc9d2c705de53ca655800747797f26c25f156552bdf22b7a",
+      "canary-before-kv.json": "fb3814b5aac27e0e6d2225abb165499652563b493c53d13bbac0b0995afb9d5a",
+      "canary-final.json": "2fdeed2fdb32c8ab114357d1ec9e298f708994af2c076cf72230d693ed7fa004",
+      "native/after.ndjson": "1d1fce4d0bcc3492100945779e1d05f30a8538e4b89c98f81f2814d1ab395801",
+      "native/after.start": "b9a7fad6ae0b01841726347bae4c719d039ea06aaf96bf93a15b61c446fe5bec",
+      "native/after.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "native/after.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "native/before.ndjson": "fb282edcd3abf70aa43ae8d67656a8fe414e4ba7c3d7daca4cdd022ad0e8a331",
+      "native/before.start": "ff3907549ffd1a570c279ade257445955f7822e2a501c5b3ea76441a34569c1e",
+      "native/before.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "native/before.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "native/identity.csv": "9f61a99eb830fd12830fbe21f27fd1c266f15b9994eca2fbfa8b8c462fff9bd8",
+      "native/kernel.ndjson": "fea3d401eecde71a9504cc99708db1adabba70946b4a9a5197eceb7ce6583c42",
+      "native/kernel.start": "1d056af3bbdac3fff8bf3ae04f52db514c2d80e4af7371aef7a223fc0ba8ddc4",
+      "native/kernel.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "native/kernel.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "native/pod-id.txt": "de04434a02b4998115ec7d040263803f06d7395e6c5cf7ead760377fb262da0d",
+      "native/ring.ndjson": "7480caf24d2e504576921e90a55723a255c6ac1ff34860c571a6c9012b42cd55",
+      "native/ring.start": "b8119163b5c71d4499229b5e9e456b256ee0482fd7b48da491f42e34f7190498",
+      "native/ring.status": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "native/ring.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "native/SHA256SUMS": "1f04a8a15dcc6171a3aba0c0584eb8f4b766286a3a65cfd14a3813d9ed7af26e"
+    },
+    "acquisition_inventory_sha256": "ab6f93edb104d3f7d06ecb907d75f737223d8cc75590644c0380d165b90a7ebd"
+  },
+  "model": "Qwen/Qwen2.5-0.5B",
+  "model_revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+  "idle_W": 125.82021175233568,
+  "batches": {
+    "1": {
+      "Repeat 1": {
+        "request_j_token": 5.539490234375,
+        "repeat_min": 5.539490234375,
+        "repeat_max": 5.539490234375,
+        "tokens_s": 23.485408273371263,
+        "mean_w": 130.09718978064996,
+        "ttft_ms": 17.316284,
+        "itl_p50_ms": 41.74518585205078,
+        "itl_p95_ms": 42.587039947509766,
+        "itl_max_ms": 286.55267333984375
+      },
+      "Repeats 2–8": {
+        "request_j_token": 1.5570030691964285,
+        "repeat_min": 1.5462890625,
+        "repeat_max": 1.56416015625,
+        "tokens_s": 91.27987454297222,
+        "mean_w": 142.1230448192727,
+        "ttft_ms": 16.02643557142857,
+        "itl_p50_ms": 10.875935554504395,
+        "itl_p95_ms": 11.206496238708496,
+        "itl_max_ms": 18.623104095458984
+      },
+      "All 8": {
+        "request_j_token": 2.05481396484375,
+        "repeat_min": 1.5462890625,
+        "repeat_max": 5.539490234375,
+        "tokens_s": 67.07647475395045,
+        "mean_w": 137.82967703690662,
+        "ttft_ms": 16.187666625,
+        "itl_p50_ms": 10.901408195495605,
+        "itl_p95_ms": 41.81462478637695,
+        "itl_max_ms": 286.55267333984375
+      }
+    },
+    "8": {
+      "Repeat 1": {
+        "request_j_token": 0.679706787109375,
+        "repeat_min": 0.679706787109375,
+        "repeat_max": 0.679706787109375,
+        "tokens_s": 195.51648158246832,
+        "mean_w": 132.89387952334883,
+        "ttft_ms": 16.29799,
+        "itl_p50_ms": 41.946144104003906,
+        "itl_p95_ms": 42.45635223388672,
+        "itl_max_ms": 68.26914978027344
+      },
+      "Repeats 2–8": {
+        "request_j_token": 0.21097896902901786,
+        "repeat_min": 0.20860009765625,
+        "repeat_max": 0.214638916015625,
+        "tokens_s": 728.2086884472895,
+        "mean_w": 153.6367183265824,
+        "ttft_ms": 17.80123642857143,
+        "itl_p50_ms": 10.905792236328125,
+        "itl_p95_ms": 11.23459243774414,
+        "itl_max_ms": 19.54198455810547
+      },
+      "All 8": {
+        "request_j_token": 0.2695699462890625,
+        "repeat_min": 0.20860009765625,
+        "repeat_max": 0.679706787109375,
+        "tokens_s": 543.2093359526991,
+        "mean_w": 146.43291151648643,
+        "ttft_ms": 17.613330625,
+        "itl_p50_ms": 10.925919532775879,
+        "itl_p95_ms": 41.99705505371094,
+        "itl_max_ms": 68.26914978027344
+      }
+    }
+  },
+  "identity": {
+    "name": "NVIDIA H200",
+    "uuid": "pilot-9fe3d55060c607bdb85d",
+    "memory.total [MiB]": "143771 MiB",
+    "driver_version": "595.112.07",
+    "power.limit [W]": "700.00 W"
+  },
+  "gemm": {
+    "throughput": 5370.584491459524,
+    "limit_w": 700.0,
+    "sm_clock_mhz": 1770.0,
+    "throttle_fraction": 0.9944199826158632
+  },
+  "canaries": {
+    "canary-before-gemm.json": "pass",
+    "canary-before-kv.json": "pass",
+    "canary-final.json": "pass"
+  },
+  "kv_cache": {
+    "1": {
+      "prefill": {
+        "bytes": 1572864,
+        "positions_per_sequence": 128,
+        "bytes_per_cached_token": 12288.0,
+        "layers": 24
+      },
+      "end": {
+        "bytes": 3133440,
+        "positions_per_sequence": 255,
+        "bytes_per_cached_token": 12288.0,
+        "layers": 24
+      }
+    },
+    "8": {
+      "prefill": {
+        "bytes": 12582912,
+        "positions_per_sequence": 128,
+        "bytes_per_cached_token": 12288.0,
+        "layers": 24
+      },
+      "end": {
+        "bytes": 25067520,
+        "positions_per_sequence": 255,
+        "bytes_per_cached_token": 12288.0,
+        "layers": 24
+      }
+    }
+  },
+  "responsiveness": {
+    "uuid": "pilot-9fe3d55060c607bdb85d",
+    "probe_counts": {
+      "healthy": 52,
+      "failed": 0,
+      "unobserved": 0
+    },
+    "interval_ns": {
+      "healthy": 12334172906,
+      "failed": 0,
+      "unobserved": 48926292
+    },
+    "coverage_pct": 99.60489461307148,
+    "observed_availability_pct": 100.0
+  },
+  "nvlink": {
+    "status": "not applicable",
+    "reason": "Single H200 allocation; no peer"
+  },
+  "diagnostics": {
+    "volatile ECC": "Volatile SRAM Correctable : 0",
+    "row remap": "Remapping Failure Occurred : No"
+  },
+  "dcgm_counts": {
+    "error": 227
+  },
+  "usd_per_million_batch8": 2.017889195441546,
+  "decode_j_per_output_token_repeats_2_8": {
+    "1": 1.560050041934582,
+    "8": 0.21139184372379088
+  },
+  "native_diagnostics": {
+    "gpu": "NVIDIA H200",
+    "median_ms": 0.00975999981,
+    "p95_ms": 0.0101760002,
+    "min_ms": 0.00934400037,
+    "max_ms": 0.0106239999,
+    "before": {
+      "kind": "nvml_snapshot",
+      "unix_s": 1796237566,
+      "nvml_index": 0,
+      "uuid": "pilot-9fe3d55060c607bdb85d",
+      "pci_bus_id": "00000000:CA:00.0",
+      "ecc_volatile_corrected": 0,
+      "ecc_volatile_uncorrected": 0,
+      "ecc_aggregate_corrected": 0,
+      "ecc_aggregate_uncorrected": 0,
+      "pcie_replay_count": 0,
+      "correctable_remapped_rows": 0,
+      "uncorrectable_remapped_rows": 0,
+      "remap_pending": 0,
+      "remap_failed": 0
+    },
+    "after": {
+      "kind": "nvml_snapshot",
+      "unix_s": 1796237567,
+      "nvml_index": 0,
+      "uuid": "pilot-9fe3d55060c607bdb85d",
+      "pci_bus_id": "00000000:CA:00.0",
+      "ecc_volatile_corrected": 0,
+      "ecc_volatile_uncorrected": 0,
+      "ecc_aggregate_corrected": 0,
+      "ecc_aggregate_uncorrected": 0,
+      "pcie_replay_count": 0,
+      "correctable_remapped_rows": 0,
+      "uncorrectable_remapped_rows": 0,
+      "remap_pending": 0,
+      "remap_failed": 0
+    },
+    "ring": {
+      "kind": "log_unavailable",
+      "source": "linux_kernel_ring",
+      "errno": 1,
+      "reason": "Operation not permitted"
+    }
+  },
+  "campaign": "GPU Lottery pilot"
+}

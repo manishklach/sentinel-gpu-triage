@@ -1,0 +1,2 @@
+{"kind":"nvml_inventory","devices":1}
+{"kind":"nvml_snapshot","unix_s":1796237566,"nvml_index":0,"uuid":"pilot-9fe3d55060c607bdb85d","pci_bus_id":"00000000:CA:00.0","ecc_volatile_corrected":0,"ecc_volatile_uncorrected":0,"ecc_aggregate_corrected":0,"ecc_aggregate_uncorrected":0,"pcie_replay_count":0,"correctable_remapped_rows":0,"uncorrectable_remapped_rows":0,"remap_pending":0,"remap_failed":0}

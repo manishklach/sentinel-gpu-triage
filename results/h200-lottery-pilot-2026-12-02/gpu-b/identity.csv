@@ -1,0 +1,2 @@
+name, uuid, memory.total [MiB], driver_version, power.limit [W]
+NVIDIA H200, pilot-9fe3d55060c607bdb85d, 143771 MiB, 595.112.07, 700.00 W

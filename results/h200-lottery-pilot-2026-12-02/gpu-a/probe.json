@@ -1,0 +1,50 @@
+{
+  "generated_utc": "2026-12-02T18:47:05.746104+00:00",
+  "command": "probe",
+  "result": {
+    "uuid": {
+      "status": "observed",
+      "value": "pilot-d87e60011f48436a3b2b"
+    },
+    "name": {
+      "status": "observed",
+      "value": "NVIDIA H200"
+    },
+    "driver_version": {
+      "status": "observed",
+      "value": "595.112.07"
+    },
+    "power.draw": {
+      "status": "observed",
+      "value": "76.407"
+    },
+    "temperature.gpu": {
+      "status": "observed",
+      "value": "28"
+    },
+    "clocks.current.memory": {
+      "status": "observed",
+      "value": "3201"
+    },
+    "pcie.tx_kbps": {
+      "status": "observed",
+      "value": "689"
+    },
+    "pcie.rx_kbps": {
+      "status": "observed",
+      "value": "688"
+    },
+    "enforced.power.limit": {
+      "status": "observed",
+      "value": "700.000"
+    },
+    "clocks.current.sm": {
+      "status": "observed",
+      "value": "345"
+    },
+    "clocks_event_reasons_counters.sw_power_capping": {
+      "status": "observed",
+      "value": "122773089740.288"
+    }
+  }
+}

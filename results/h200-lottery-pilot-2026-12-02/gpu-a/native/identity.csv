@@ -1,0 +1,2 @@
+name, uuid, pci.bus_id, driver_version
+NVIDIA H200, pilot-d87e60011f48436a3b2b, 00000000:4B:00.0, 595.112.07
