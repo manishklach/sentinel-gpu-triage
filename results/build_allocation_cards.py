@@ -41,7 +41,7 @@ def metrics(rows):
                 itl_p95_ms=intervals[math.ceil(.95*len(intervals))-1], itl_max_ms=intervals[-1])
 
 
-def build(directory):
+def build(directory, retrospective=True):
     raw = (directory / "evidence.json").read_bytes()
     packet = json.loads(raw)
     place = json.loads((directory / "placement.json").read_bytes())
@@ -50,11 +50,13 @@ def build(directory):
     idle = summarize(packet)["idle_W"]
     if packet["protocol"]["repeats"] != 8 or packet["protocol"]["batches"] != [1, 8]:
         raise ValueError("Unexpected protocol")
-    card = dict(retrospective=True, gpu=packet["gpu"], placement=place, model=packet["model"],
+    card = dict(retrospective=retrospective, gpu=packet["gpu"], placement=place, model=packet["model"],
                 model_revision=packet["revision"], idle_W=idle, batches={})
-    lines = [f"# {packet['gpu']} · Retrospective allocation card", "",
+    title = "Retrospective allocation card" if retrospective else "Dress rehearsal allocation card"
+    identity = "The packet contains no physical GPU UUID." if retrospective else "The public bundle uses an allocation-scoped GPU alias."
+    lines = [f"# {packet['gpu']} · {title}", "",
              f"{place['data_center_id']} · {place['region']} · {place['created_at']} · Pod `{place['pod_id']}`", "",
-             f"Loaded-model idle **{idle:.2f} W** over a nominal 15 seconds. One allocation. The packet contains no physical GPU UUID.",
+             f"Loaded-model idle **{idle:.2f} W** over a nominal 15 seconds. One allocation. {identity}",
              "", f"{packet['model']} at `{packet['revision']}`, {packet['dtype']}, PyTorch {packet['torch']}, CUDA {packet['cuda']}, Transformers {packet['transformers']}. Each sequence used a 128-token prompt and generated 512 tokens."]
     for batch in (1, 8):
         groups = {name: metrics([r for r in packet["runs"] if r["batch"] == batch and r["repeat"] in repeats])
@@ -64,7 +66,7 @@ def build(directory):
         for key, (label, decimals) in FIELDS.items():
             lines.append("| " + " | ".join([label] + [f"{g[key]:.{decimals}f}" for g in groups.values()]) + " |")
     lines += ["", "Full-request energy includes GPU idle draw and prefill. Ratios pool totals before division. TTFT averages one model-side first-token time per request. Inter-token percentiles use nearest rank across all adjacent step intervals in the column (511 per repeat, counted once per batch step). The middle column is a prespecified repeat subset for this replay; stabilization was not tested.", "",
-              "This historical packet covers inference. GEMM, NVLink, ECC history, KV tensor sizes and responsiveness have no observations in this bundle.", "",
+              "This historical packet covers inference. GEMM, NVLink, ECC history, KV tensor sizes and responsiveness have no observations in this bundle." if retrospective else "Additional workload and diagnostic fields appear below.", "",
               "[Acquisition packet](evidence.json) · [Placement and SHA-256](placement.json) · [Machine-readable card](card.json)", ""]
     (directory / "card.md").write_text("\n".join(lines), encoding="utf-8")
     (directory / "card.json").write_text(json.dumps(card, indent=2, ensure_ascii=False)+"\n", encoding="utf-8")

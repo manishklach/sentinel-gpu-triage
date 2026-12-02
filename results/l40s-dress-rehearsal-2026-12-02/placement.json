@@ -1,0 +1,28 @@
+{
+  "pod_id": "yzdcvs809ltato",
+  "data_center_id": "OC-AU-1",
+  "region": "OCEANIA",
+  "created_at": "2026-12-02T17:21:23.266Z",
+  "gpu_type": "NVIDIA L40S",
+  "hourly_usd": 1.09,
+  "rate_timestamp": "2026-12-02T17:21:23.266Z",
+  "image": "runpod/pytorch:1.0.7-cu1300-torch291-ubuntu2404-cluster",
+  "image_digest": "sha256:ab2addc2916ffc72989288bd5048933c69ba6531f1d679c25afbd9eadc5a5fd5",
+  "benchmark_commit": "7107271720a97b064ad097fd61fbf3f0a2413b19",
+  "evidence_sha256": "28b08b62003fe5b1cd28ec4d2666d6c1d41538144dada9329d948d4591996820",
+  "public_evidence_sha256": {
+    "evidence.json": "28b08b62003fe5b1cd28ec4d2666d6c1d41538144dada9329d948d4591996820",
+    "identity.csv": "69af7093c5591780343e932c46ba1eac5f15838a34bb9b112dbb4629a27f7d2f",
+    "probe.json": "dc8786dce95bbdf7bf88749d5b61be21e8084b7b06c23c6dec02f629c93d96c1",
+    "dcgm.json": "fb09431ac91360bcfaccacff0428efa1dcbb1bbb6b41fcb8387950c58f799a6f",
+    "diagnostics.txt": "57fc7a2084eb9b9ce56aa7f0b216407a315e7c495d48f9899954fb4ada69d157",
+    "topology.txt": "85a760e1480870c5a917712b95f889dc431327f596bdecdb79cc7c28b1871da9",
+    "kv-health.json": "2bfe320909ed5d9462efacecf95bf37302402e64ee7f814ebd977fda01cf119c",
+    "gemm.json": "7ef428f095c1a8d239072a4cfc3a3a42b0c53b86bc335eee32fb4c83188d3a59",
+    "canary-before-gemm.json": "0336e5227a47c256962a2fc41f1d5574728ca89c80fcc7b6d04724c6b53b94e2",
+    "canary-before-kv.json": "9f04fe3742d331ce55c008ba4fe4dee97f004ae2e8b66bf3f9bb8780bd9a4560",
+    "canary-final.json": "985620d961b98898a37af03a01d876539af1fea8f57c43c01c0aa69075a2d68a",
+    "gemm-attempt-1/gemm.json": "8b9fd4993f451b89a65ce618fddcfeee5791bd6d1f7e903f5a0aa47ef1776267"
+  },
+  "acquisition_inventory_sha256": "1c7f4bb9eb3bd3f2dc1376dc749b752c72b5cfef59b3ea664d8a3f83abfbd17f"
+}

@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Execute from a pinned SENTINEL checkout in the matched CUDA 13.0 image.
+set -euo pipefail
+out=$(realpath -m "${1:?supply a new bundle directory}")
+mkdir "$out"
+nvidia-smi --query-gpu=name,uuid,memory.total,driver_version,power.limit --format=csv > "$out/identity.csv"
+test "$(nvidia-smi --query-gpu=name --format=csv,noheader)" = "NVIDIA L40S"
+python - <<'PY'
+import torch, transformers
+if (torch.__version__, torch.version.cuda, transformers.__version__) != ("2.9.1+cu130","13.0","4.46.3"):
+    raise SystemExit("Unexpected inference stack")
+PY
+python sentinel.py probe > "$out/probe.json"
+python results/probe_rehearsal_dcgm.py > "$out/dcgm.json"
+nvidia-smi -q > "$out/diagnostics.txt"
+nvidia-smi topo -m > "$out/topology.txt"
+python token_energy.py --performance --sample-ms 200 --prompt-tokens 128 --output-tokens 512 --batches 1 8 --repeats 8 --idle-seconds 15 --output "$out/evidence.json"
+python sentinel.py canary > "$out/canary-before-gemm.json"
+run_control() {
+    python experiment.py --device 0 --control --seconds 10 --output "$out/gemm.json"
+}
+counter_rejected() {
+    python -c 'import json,sys; sys.exit(json.load(open(sys.argv[1])).get("error") != "Counter delta outside measurement interval")' "$out/gemm.json"
+}
+if ! run_control; then
+    counter_rejected
+    mkdir "$out/gemm-attempt-1"
+    mv "$out/gemm.json" "$out/gemm.json.machine-logs" "$out/gemm-attempt-1/"
+    run_control || counter_rejected
+fi
+python sentinel.py canary > "$out/canary-before-kv.json"
+python token_energy.py --performance --kv-cache --sample-ms 200 --prompt-tokens 128 --output-tokens 128 --batches 1 8 --repeats 2 --idle-seconds 5 --output "$out/kv-health.json"
+python sentinel.py canary > "$out/canary-final.json"
+if ! counter_rejected; then
+    python -c 'import json,sys; from results.audit import audit; audit(json.load(open(sys.argv[1])))' "$out/gemm.json"
+fi
+python results/cache_health.py "$out/kv-health.json" > "$out/kv-replay.json"
+(cd "$out"; find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS; sha256sum -c SHA256SUMS)

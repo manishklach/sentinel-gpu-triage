@@ -1,0 +1,186 @@
+{
+  "retrospective": false,
+  "gpu": "NVIDIA L40S",
+  "placement": {
+    "pod_id": "yzdcvs809ltato",
+    "data_center_id": "OC-AU-1",
+    "region": "OCEANIA",
+    "created_at": "2026-12-02T17:21:23.266Z",
+    "gpu_type": "NVIDIA L40S",
+    "hourly_usd": 1.09,
+    "rate_timestamp": "2026-12-02T17:21:23.266Z",
+    "image": "runpod/pytorch:1.0.7-cu1300-torch291-ubuntu2404-cluster",
+    "image_digest": "sha256:ab2addc2916ffc72989288bd5048933c69ba6531f1d679c25afbd9eadc5a5fd5",
+    "benchmark_commit": "7107271720a97b064ad097fd61fbf3f0a2413b19",
+    "evidence_sha256": "28b08b62003fe5b1cd28ec4d2666d6c1d41538144dada9329d948d4591996820",
+    "public_evidence_sha256": {
+      "evidence.json": "28b08b62003fe5b1cd28ec4d2666d6c1d41538144dada9329d948d4591996820",
+      "identity.csv": "69af7093c5591780343e932c46ba1eac5f15838a34bb9b112dbb4629a27f7d2f",
+      "probe.json": "dc8786dce95bbdf7bf88749d5b61be21e8084b7b06c23c6dec02f629c93d96c1",
+      "dcgm.json": "fb09431ac91360bcfaccacff0428efa1dcbb1bbb6b41fcb8387950c58f799a6f",
+      "diagnostics.txt": "57fc7a2084eb9b9ce56aa7f0b216407a315e7c495d48f9899954fb4ada69d157",
+      "topology.txt": "85a760e1480870c5a917712b95f889dc431327f596bdecdb79cc7c28b1871da9",
+      "kv-health.json": "2bfe320909ed5d9462efacecf95bf37302402e64ee7f814ebd977fda01cf119c",
+      "gemm.json": "7ef428f095c1a8d239072a4cfc3a3a42b0c53b86bc335eee32fb4c83188d3a59",
+      "canary-before-gemm.json": "0336e5227a47c256962a2fc41f1d5574728ca89c80fcc7b6d04724c6b53b94e2",
+      "canary-before-kv.json": "9f04fe3742d331ce55c008ba4fe4dee97f004ae2e8b66bf3f9bb8780bd9a4560",
+      "canary-final.json": "985620d961b98898a37af03a01d876539af1fea8f57c43c01c0aa69075a2d68a",
+      "gemm-attempt-1/gemm.json": "8b9fd4993f451b89a65ce618fddcfeee5791bd6d1f7e903f5a0aa47ef1776267"
+    },
+    "acquisition_inventory_sha256": "1c7f4bb9eb3bd3f2dc1376dc749b752c72b5cfef59b3ea664d8a3f83abfbd17f"
+  },
+  "model": "Qwen/Qwen2.5-0.5B",
+  "model_revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+  "idle_W": 106.4526981079727,
+  "batches": {
+    "1": {
+      "Repeat 1": {
+        "request_j_token": 1.5057109375,
+        "repeat_min": 1.5057109375,
+        "repeat_max": 1.5057109375,
+        "tokens_s": 89.69490926900241,
+        "mean_w": 135.05460592440704,
+        "ttft_ms": 18.933353,
+        "itl_p50_ms": 11.009856224060059,
+        "itl_p95_ms": 11.76425552368164,
+        "itl_max_ms": 19.65247917175293
+      },
+      "Repeats 2–8": {
+        "request_j_token": 1.5175691964285714,
+        "repeat_min": 1.49773828125,
+        "repeat_max": 1.5457578125,
+        "tokens_s": 92.27537343486783,
+        "mean_w": 140.0342643136987,
+        "ttft_ms": 17.237782000000003,
+        "itl_p50_ms": 10.526368141174316,
+        "itl_p95_ms": 12.418720245361328,
+        "itl_max_ms": 22.44905662536621
+      },
+      "All 8": {
+        "request_j_token": 1.5160869140625,
+        "repeat_min": 1.49773828125,
+        "repeat_max": 1.5457578125,
+        "tokens_s": 91.94472469842022,
+        "mean_w": 139.39619393235404,
+        "ttft_ms": 17.449728375,
+        "itl_p50_ms": 10.580063819885254,
+        "itl_p95_ms": 12.357952117919922,
+        "itl_max_ms": 22.44905662536621
+      }
+    },
+    "8": {
+      "Repeat 1": {
+        "request_j_token": 0.207775390625,
+        "repeat_min": 0.207775390625,
+        "repeat_max": 0.207775390625,
+        "tokens_s": 682.6964910593579,
+        "mean_w": 141.8475301081749,
+        "ttft_ms": 16.883048,
+        "itl_p50_ms": 11.466336250305176,
+        "itl_p95_ms": 13.1560640335083,
+        "itl_max_ms": 22.115007400512695
+      },
+      "Repeats 2–8": {
+        "request_j_token": 0.20546505301339285,
+        "repeat_min": 0.203422119140625,
+        "repeat_max": 0.209107177734375,
+        "tokens_s": 706.6194925784706,
+        "mean_w": 145.18561150293223,
+        "ttft_ms": 17.64202928571429,
+        "itl_p50_ms": 10.918623924255371,
+        "itl_p95_ms": 12.989888191223145,
+        "itl_max_ms": 18.22012710571289
+      },
+      "All 8": {
+        "request_j_token": 0.20575384521484374,
+        "repeat_min": 0.203422119140625,
+        "repeat_max": 0.209107177734375,
+        "tokens_s": 703.5378273121408,
+        "mean_w": 144.7556132235697,
+        "ttft_ms": 17.547156625,
+        "itl_p50_ms": 10.996800422668457,
+        "itl_p95_ms": 13.004096031188965,
+        "itl_max_ms": 22.115007400512695
+      }
+    }
+  },
+  "identity": {
+    "name": "NVIDIA L40S",
+    "uuid": "allocation-gpu-0",
+    "memory.total [MiB]": "46068 MiB",
+    "driver_version": "595.112.07",
+    "power.limit [W]": "350.00 W"
+  },
+  "gemm": {
+    "throughput": 1941.0552856114564,
+    "limit_w": 350.0,
+    "sm_clock_mhz": 2190.7894736842104,
+    "throttle_fraction": null
+  },
+  "canaries": {
+    "canary-before-gemm.json": "pass",
+    "canary-before-kv.json": "pass",
+    "canary-final.json": "pass"
+  },
+  "kv_cache": {
+    "1": {
+      "prefill": {
+        "bytes": 1572864,
+        "positions_per_sequence": 128,
+        "bytes_per_cached_token": 12288.0,
+        "layers": 24
+      },
+      "end": {
+        "bytes": 3133440,
+        "positions_per_sequence": 255,
+        "bytes_per_cached_token": 12288.0,
+        "layers": 24
+      }
+    },
+    "8": {
+      "prefill": {
+        "bytes": 12582912,
+        "positions_per_sequence": 128,
+        "bytes_per_cached_token": 12288.0,
+        "layers": 24
+      },
+      "end": {
+        "bytes": 25067520,
+        "positions_per_sequence": 255,
+        "bytes_per_cached_token": 12288.0,
+        "layers": 24
+      }
+    }
+  },
+  "responsiveness": {
+    "uuid": "allocation-gpu-0",
+    "probe_counts": {
+      "healthy": 25,
+      "failed": 0,
+      "unobserved": 0
+    },
+    "interval_ns": {
+      "healthy": 5822238415,
+      "failed": 0,
+      "unobserved": 85005019
+    },
+    "coverage_pct": 98.56100362292942,
+    "observed_availability_pct": 100.0
+  },
+  "nvlink": {
+    "status": "not applicable",
+    "reason": "Single L40S allocation; no peer"
+  },
+  "diagnostics": {
+    "volatile ECC": "Volatile SRAM Correctable : 0",
+    "row remap": "Remapping Failure Occurred : No"
+  },
+  "dcgm_counts": {
+    "error": 227
+  },
+  "usd_per_million_batch8": 0.42848772353128095,
+  "decode_j_per_output_token_repeats_2_8": {
+    "1": 1.5081112664243779,
+    "8": 0.20586713726586525
+  }
+}

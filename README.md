@@ -258,3 +258,7 @@ Two repeats per batch on one A40 placement validated per-token events, all five 
 ### KV cache and observed GPU availability
 
 Pass `--kv-cache --performance` to the single-GPU inference benchmark to capture per-layer KV tensor payloads and UUID-scoped health probes alongside tokens/s and model TTFT. Build the C NVML adapter with `make build/libtriage_nvml.so` first. Replay the raw packet with `python results/cache_health.py evidence.json`. The collector supports standard key/value tensors shaped [batch, heads, positions, head dimension]. The replay currently validates FP16. [L40S measurements, accounting method and observation coverage](results/l40s-kv-health-2026-12-02/README.md)
+
+### L40S allocation dress rehearsal
+
+One live L40S placement completed the matched-stack inference protocol, a read-only GEMM control with one retry, integer canaries and separate KV-cache and device-responsiveness measurements. The counter bound rejected both throttle fractions; all 227 DCGM queries encountered host-engine connection errors. The independently replayed card keeps both limitations alongside the measured results. [Allocation card and numerical evidence](results/l40s-dress-rehearsal-2026-12-02/card.md)

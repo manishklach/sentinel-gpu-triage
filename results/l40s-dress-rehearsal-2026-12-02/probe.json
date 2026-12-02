@@ -1,0 +1,50 @@
+{
+  "generated_utc": "2026-12-02T17:30:02.916110+00:00",
+  "command": "probe",
+  "result": {
+    "uuid": {
+      "status": "observed",
+      "value": "allocation-gpu-0"
+    },
+    "name": {
+      "status": "observed",
+      "value": "NVIDIA L40S"
+    },
+    "driver_version": {
+      "status": "observed",
+      "value": "595.112.07"
+    },
+    "power.draw": {
+      "status": "observed",
+      "value": "39.090"
+    },
+    "temperature.gpu": {
+      "status": "observed",
+      "value": "29"
+    },
+    "clocks.current.memory": {
+      "status": "observed",
+      "value": "405"
+    },
+    "pcie.tx_kbps": {
+      "status": "observed",
+      "value": "439"
+    },
+    "pcie.rx_kbps": {
+      "status": "observed",
+      "value": "830"
+    },
+    "enforced.power.limit": {
+      "status": "observed",
+      "value": "350.000"
+    },
+    "clocks.current.sm": {
+      "status": "observed",
+      "value": "210"
+    },
+    "clocks_event_reasons_counters.sw_power_capping": {
+      "status": "observed",
+      "value": "161657262104.640"
+    }
+  }
+}

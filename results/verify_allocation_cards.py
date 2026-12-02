@@ -45,7 +45,7 @@ def verify(folder):
         if not math.isclose(idle,card["idle_W"]) or f"**{idle:.2f} W**" not in doc:
             raise ValueError("Idle watts mismatch")
         for batch in (1,8):
-            section = doc.split(f"## Batch {batch}\n")[1].split("## Batch")[0]
+            section = doc.split(f"## Batch {batch}\n")[1].split("## ")[0]
             rendered = [s.split("|")[2:-1] for s in section.splitlines() if s.startswith("| ")][1:]
             if len(rendered) != 9:
                 raise ValueError("Missing rendered metrics")
