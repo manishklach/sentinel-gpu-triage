@@ -28,3 +28,9 @@ The first two rentals waited for a single final archive. The budget deadline del
 4. **Admit a complete card.** The final phase supplies the inventory. Restore checks the complete file set and hashes, and the card verifier independently replays 54 reported cells per GPU. Only then were the pods deleted. The two earlier exclusions still count as failed acquisitions.
 
 The retry used approximately $1.18 of compute at the quoted rate. Both deletions were confirmed by provider read-back. To reproduce the figures, run `python docs/blog/plot_h200_pilot.py` from the repository root after verifying the registry. [Acquisition and replay guide](../acquisition-and-replay.md) · [Registry](../registry/README.md)
+
+## What batching changed on each H200
+
+The same seven-repeat window lets us compare batches within each allocation. North Carolina went from 86.30 to 688.10 output tokens/s when batch size rose from one to eight. Georgia went from 91.28 to 728.21. Both gains were about 7.97×, while gross energy per output token fell from 1.5433 to 0.2083 J in North Carolina and from 1.5570 to 0.2110 J in Georgia. The additional sequences shared a decode step. In Georgia, for example, the p95 interval between steps was 11.21 ms at batch 1 and 11.23 ms at batch 8.
+
+Batching also has a memory cost. In the separate cache trial, both allocations recorded 12,288 logical bytes per cached token. A 128-token prompt therefore occupied 1.5 MiB at batch 1 and 12 MiB at batch 8. By the final observed step the batch-8 payload reached 23.906 MiB on each GPU. These are tensor payload sizes for the shorter cache workload. Estimating serving capacity would additionally require allocator overhead, other model allocations and a workload representative of the service. [North Carolina cache evidence](../../results/h200-lottery-pilot-2026-12-02/gpu-a/kv-health.json) · [Georgia cache evidence](../../results/h200-lottery-pilot-2026-12-02/gpu-b/kv-health.json)

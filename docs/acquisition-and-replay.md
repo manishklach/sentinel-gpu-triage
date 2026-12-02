@@ -39,3 +39,16 @@ python results/build_registry.py --check
 The placement input uses provider fields from the live allocation, including `pod_id`, `data_center_id`, `region`, `created_at`, `gpu_type`, `hourly_usd`, image digest and source revision. For a pilot supply the same private-key-derived `gpu_alias` for visits to the same UUID. Keep that key, raw UUIDs and machine logs off the public repository. Restore verifies every file against the acquisition inventory. Export produces a separate public inventory after replacing identifiers. Independent replay checks the inference cells, canaries, GEMM, cost, KV, health coverage and native diagnostics. Confirm deletion with Runpod read-back. Publish valid cards and log incomplete allocations with reasons.
 
 For local validation run `python -m unittest test_phase_transfer test_token_energy test_inference_performance test_gpu_health`. For existing registry data, `python results/build_registry.py --check` replays the source bundles without a GPU rental.
+## Following a pilot card back to its measurements
+
+Start with one allocation directory. The two H200s have matching layouts. [North Carolina files](../results/h200-lottery-pilot-2026-12-02/gpu-a/) · [Georgia files](../results/h200-lottery-pilot-2026-12-02/gpu-b/)
+
+| Question | Open | Measurement boundary |
+|---|---|---|
+| How much GPU energy did a generated token cost? | `evidence.json` and `card.md` | Full-request GPU energy divided by generated output tokens. The decode-only row uses a shorter window starting at the first token. |
+| How long did generation take? | `evidence.json` | TTFT is model-side. Inter-token intervals count each decode step once, even when that step returns eight tokens. |
+| How large was the KV cache? | `kv-health.json` | Logical tensor payload in a separate 128-output-token run. GPU allocator reservations and other device allocations sit outside this measurement. |
+| Did the GPU respond throughout the observation? | `kv-health.json` | Read coverage alongside availability among classified intervals. Both percentages describe the sampled window. |
+| Was the native kernel correct? | `native/kernel.ndjson` | Device-event timings and a final known-answer readback for the diagnostic workload. The before/after snapshots and ring-log outcome are separate files. |
+
+From the repo root, verify one card with `python results/verify_rehearsal_card.py results/h200-lottery-pilot-2026-12-02/gpu-a`. Change the last path component to `gpu-b` for the second card. Use `python results/build_registry.py --check` to replay both alongside the other registry entries and check the published HTML and JSON.

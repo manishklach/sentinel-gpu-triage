@@ -8,6 +8,8 @@ SENTINEL records what a Linux system does while a workload runs. Use it to inves
 
 [H200 and B300 trial results](results/h200-b300-2026-12-01/README.md) include loaded GPU baselines, correctness checks, Linux telemetry and the outcome of both power-cap attempts.
 
+To inspect a pilot result locally, run `python results/build_registry.py --check` from the repository root. Each H200 card includes batch 1 and batch 8, first-token and inter-token latency, gross and decode-only GPU energy, and a separate KV-cache trial. Both H200s reached 23.906 MiB of logical cache payload at batch 8 in that trial. [Guide to card fields and source files](docs/acquisition-and-replay.md#following-a-pilot-card-back-to-its-measurements)
+
 [Acquisition and replay guide](docs/acquisition-and-replay.md) · Frozen protocol, checkpoint recovery, evidence verification and publication.
 
 ## Choose a workflow
