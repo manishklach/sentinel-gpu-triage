@@ -71,3 +71,14 @@ For each model and execution mode, four untraced windows contribute 512 decoded 
 | Summed gaps within the traced kernel span (ms) | 18.341 → 0.473 | 18.318 → 0.590 |
 
 Each gap total comes from one separately profiled step, measured from the first kernel start to the last kernel end with overlapping execution merged. Tracing perturbs the timing. Use the untraced windows for latency savings. The earlier standalone 0.5B trial used a different rental; the paired verifier uses the fresh 0.5B and 7B bundles from the same device. [Technical blog](blog/is-decode-waiting.md#does-the-speedup-survive-at-7b) · [Paired graphs](blog/h200-graph-model-size.png) · [Standalone graphs](blog/h200-graph-decode.png) · [0.5B evidence](../results/h200-graph-model-size-2026-12-02/0.5B/) · [7B evidence](../results/h200-graph-model-size-2026-12-02/7B/)
+
+## Replaying the H200 batch-size comparison
+
+Run the commands below from the repository root. The comparison verifier checks all four packets against their on-pod inventories, verifies each checkpoint and checks for matching generated token IDs across modes within each configuration. It also checks that both batches and models share the device, pod, software stack and prompt. The plotting script uses Matplotlib.
+
+~~~sh
+python results/compare_graph_batches.py results/h200-graph-batches-2026-12-02
+python docs/blog/plot_graph_batches.py
+~~~
+
+Each execution mode generated 512 output tokens at batch 1 and 4,096 at batch 8 across four untraced windows. For the 7B model, replay reduced elapsed time per aggregate output token from 12.986 to 6.852 ms at batch 1 and from 1.624 to 1.025 ms at batch 8. For 0.5B the corresponding pairs were 10.755 to 2.737 ms and 1.375 to 0.385 ms. Per-sequence p95 counts each inter-token interval once per batch step. The profiler contributes a separate single-step timeline per mode. [Throughput and energy figure](blog/h200-batch-energy.png) · [Gaps and latency figure](blog/h200-batch-latency.png) · [Verified packets and results](../results/h200-graph-batches-2026-12-02/README.md)

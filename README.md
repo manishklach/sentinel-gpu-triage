@@ -9,7 +9,7 @@ On the same Runpod H200, CUDA Graph replay saved **7.82 ms per decoded token for
 
 [Technical blog](docs/blog/is-decode-waiting.md#does-the-speedup-survive-at-7b) · [Comparison graphs](docs/blog/h200-graph-model-size.png) · [Verified 0.5B bundle](results/h200-graph-model-size-2026-12-02/0.5B/) · [Verified 7B bundle](results/h200-graph-model-size-2026-12-02/7B/) · [Replay guide](docs/acquisition-and-replay.md#replaying-the-h200-model-size-comparison)
 
-The same-device batch-size follow-up measures eight simultaneous sequences and reports aggregate ms/output token alongside per-sequence p95 latency. [Batch 1 versus batch 8 results and verified packets](results/h200-graph-batches-2026-12-02/README.md)
+A fresh H200 ran both batch sizes on the same device. CUDA Graph replay delivered 3.93× eager throughput at batch 1 and 3.57× at batch 8 for Qwen2.5-0.5B. For 7B the gains were 1.90× and 1.58×. At batch 8, replay reached 2,595 and 975 output tokens/s respectively, with per-sequence p95 intervals of 3.05 and 8.14 ms. [Technical blog](docs/blog/is-decode-waiting.md#eight-sequences-on-the-same-h200) · [Throughput and energy](docs/blog/h200-batch-energy.png) · [Launch gaps and latency](docs/blog/h200-batch-latency.png) · [Four verified bundles](results/h200-graph-batches-2026-12-02/README.md)
 
 [GPU Lottery registry](docs/registry/README.md) · Sortable allocation cards, raw measurements, exclusions and downloadable JSON.
 

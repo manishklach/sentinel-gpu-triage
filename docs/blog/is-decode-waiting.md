@@ -49,3 +49,17 @@ Yes, with a smaller gain. A fresh Runpod H200 in US-NC-1 ran both models on the 
 Both eager traces showed about 18.3 ms between kernels. Replay compressed that time to under 0.6 ms for both models. What remained inside the traced kernel spans differed: on replay, recorded kernels covered about 2.36 ms for 0.5B and 6.37 ms for 7B (span minus gaps). More device work remained per 7B step even with closely spaced launches. The untraced throughput gain was **3.87× versus 1.86×**, and gross decode energy per token fell **67.1% versus 18.5%**.
 
 These are single-placement, batch-one measurements. The profiled gap totals exceed the untraced time saved because the traces instrument separate steps. The experiment did not measure DRAM bandwidth or isolate which operators account for the larger model's remaining kernel time. [Paired evidence and replay instructions](../../results/h200-graph-model-size-2026-12-02/README.md)
+
+## Eight sequences on the same H200
+
+Does a shorter gap between device kernels still matter when each step produces eight tokens? We repeated both batch sizes on one H200 in US-NC-1. With Qwen2.5-0.5B, replay raised throughput from 92.98 to 365.35 tokens/s at batch 1 (3.93×) and from 727.39 to 2,594.97 at batch 8 (3.57×). With Qwen2.5-7B the corresponding gains were 77.01 to 145.93 (1.90×) and 615.68 to 975.28 (1.58×). All four comparisons use this allocation's measurements.
+
+![Eager and graph throughput and gross GPU energy for each model at batches 1 and 8](h200-batch-energy.png)
+
+The distinction between throughput and a user's latency is sharpest on 0.5B. At batch 8, the replayed workload emitted one output token per 0.385 ms when averaged across all eight sequences. An individual sequence saw a p95 interval of 3.046 ms, up from 2.692 ms at batch 1. On 7B the corresponding p95 rose from 6.816 to 8.144 ms. Eight sequences shared each step, so dividing wall time by aggregate output tokens answers a different question from timing successive tokens in one sequence.
+
+![Summed gaps in separately profiled steps alongside untraced p95 token intervals for both models and batches](h200-batch-latency.png)
+
+For batch 8 the profiled gap total fell from 19.249 to 0.490 ms on 0.5B and from 20.734 to 0.618 ms on 7B. The device kernel counts were essentially unchanged by replay: 1,063 to 1,064 and 1,347 to 1,348 respectively, at either batch size. Much of the device work still runs after submission gaps shrink. The four untraced windows per mode show the practical difference: gross energy fell from 0.1827 to 0.0700 J/token on 0.5B and from 0.4199 to 0.3404 on 7B. Profiled gap totals include instrumentation effects and cannot be subtracted from an untraced latency measurement.
+
+One allocation ran 0.5B before 7B and batch 8 before batch 1 for each model. The speedups describe this fixed prompt and decode shape. [Verified batch-1 bundles](../../results/h200-graph-batches-2026-12-02/batch-1/) · [Verified batch-8 bundles](../../results/h200-graph-batches-2026-12-02/batch-8/) · [Full table and protocol](../../results/h200-graph-batches-2026-12-02/README.md)
