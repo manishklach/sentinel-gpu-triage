@@ -10,13 +10,15 @@ from verify_rehearsal_card import verify_rehearsal
 ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "docs/registry"
 # Pin public evidence links to the reviewed archive revision.
-REV = "b0faa9ac9bd70014bcdd4800ba395fd6aeef768b"
+REV = "b10ea23943619251189853bbedd4a174748f6a6b"
 WEB = f"https://github.com/manishklach/sentinel-telemetry/blob/{REV}/"
 RAW = f"https://raw.githubusercontent.com/manishklach/sentinel-telemetry/{REV}/"
 SOURCES = [
     "results/matched-token-energy-2026-12-02/h200",
     "results/matched-token-energy-2026-12-02/b300-ac",
     "results/l40s-dress-rehearsal-2026-12-02",
+    "results/h200-lottery-pilot-2026-12-02/gpu-a",
+    "results/h200-lottery-pilot-2026-12-02/gpu-b",
 ]
 
 
@@ -42,6 +44,14 @@ def main():
         diagnostics.append(dict(summary=summary, placement=placement, verification="MATCH",
                                 evidence_url=RAW+path+"/bundle/kernel.ndjson",
                                 bundle_url=WEB.replace("/blob/", "/tree/")+path+"/bundle"))
+    for path, entry in zip(SOURCES, entries):
+        card = entry["card"]
+        if "native_diagnostics" in card:
+            diagnostics.append(dict(summary=card["native_diagnostics"],
+                                    placement=dict(card["placement"], data_center=card["placement"]["data_center_id"]),
+                                    verification="MATCH", card_url=entry["card_url"],
+                                    evidence_url=RAW+path+"/native/kernel.ndjson",
+                                    bundle_url=WEB.replace("/blob/", "/tree/")+path+"/native"))
     exclusions = json.loads((DEST/"exclusions.json").read_bytes())
     dataset = dict(schema_version=1, evidence_revision=REV, provider="Runpod", batch=8,
                    headline_repeats=list(range(2,9)), entries=entries, diagnostics=diagnostics, exclusions=exclusions)

@@ -2,7 +2,9 @@
 
 SENTINEL v0.4.0 has hardware evidence for CUDA peer-copy throughput, NVLink payload accounting and a GPU correctness canary across Runpod NVIDIA trials. It can capture memory and fabric diagnostics as raw logs. The NVIDIA roadmap starts with the existing Runpod archives.
 
-## NVIDIA implementation order
+GPU energy per output token, native ECC/remap snapshots and phase checkpoints have since been exercised. The [registry](registry/README.md) and [acquisition guide](acquisition-and-replay.md) document current coverage and evidence.
+
+## Original NVIDIA implementation order
 
 1. **NVLink health replay in C.** Extend the offline payload reader with a separate health-log input. Begin with the H100 SXM and B200 duplex archives. Both have per-device, per-link before/after logs. Preserve the raw field name, generation, unit, link, observation window and availability. Report traffic alongside changes in CRC, replay, discard and recovery counts. Keep BER readings and FEC histogram buckets in their native representations. Exercise zero, missing fields, decreases and mixed generations before replaying the other GPU pairs.
 2. **Memory reliability timeline.** Add a C NVML snapshot for corrected and uncorrected ECC by memory domain and lifetime, row-remap state and available repair flags. Join it to visible Xid events, workload outcome and correctness checks. Validate decoding against archived diagnostics and synthetic incident fixtures. Keep simulated incidents labeled.

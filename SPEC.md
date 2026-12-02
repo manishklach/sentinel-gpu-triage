@@ -1,5 +1,7 @@
 # SENTINEL v1 incident-triage specification
 
+For the frozen inference and GPU Lottery protocol, including per-phase recovery and independent replay, see the [acquisition guide](docs/acquisition-and-replay.md). This specification covers the incident-triage experiment.
+
 ## Operator decision
 
 ### Reliability, degradation and fault tolerance
@@ -29,7 +31,7 @@ The live runner takes one physical GPU selector, a lower limit in watts, seconds
 ## Evidence collection
 
 1. Probe identity, driver, board power draw, enforced limit, SM clock and the software power-cap counter independently. Preserve each observed value, including zero, or its unavailability reason. Both paths use the C NVML adapter. Power readings use watts, clock readings use MHz, and the cumulative power-policy counter is converted from nanoseconds to microseconds. Each diagnosis retains its sampled evidence.
-2. Resolve the physical UUID and restrict CUDA visibility to that UUID. Run an int64 kernel sequence computing x² + 3 for integers 0 through 1023. Copy results to the CPU and compare every element with the Python reference. Store both arrays. Stop the experiment on a mismatch. Coverage is limited to this operation, allocation and execution.
+2. Resolve the physical UUID and restrict CUDA visibility to that UUID. Run an int64 kernel sequence computing x² + 3 for integers 0 through 1023. Copy results to the CPU and compare every element with the C reference. Store both arrays. Stop the experiment on a mismatch. Coverage is limited to this operation, allocation and execution.
 3. Read the configured and minimum limits. Check that the target is within range. Preflight time-counter visibility. Allocate a fixed pair of 4096-square FP16 matrices (input reused for both operands, separate output). Apply the phase workload for at least 12 seconds and require the latest ten sampled configured and enforced power-limit pairs to agree. Allow up to 45 seconds for stabilization. Count completed, synchronized matrix multiplications per monotonic second.
 4. Run baseline, capped and restored phases. Sample clocks, configured and enforced power limits and cumulative software power-capping duration concurrently with the workload. Preserve raw timestamps and readings. Use a stable limit per phase. Rates use counter microseconds divided by elapsed microseconds between the first and last telemetry samples. Reject counter decreases, invalid time spans and impossible fractions. The mean clock is an arithmetic mean of sampled clocks.
 5. Persist baseline and original settings before the write. Restore the configured limit in a finally block and verify it by reading it back. A pending restoration in the packet calls for an operator check. Sampling uses a local advisory lock for the power experiment. Separate containers require exclusive assignment at the host level.

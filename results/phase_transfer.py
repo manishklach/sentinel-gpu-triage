@@ -1,12 +1,12 @@
 """Checkpoint closed acquisition files and recover them via an SSH stdout stream."""
 import argparse
 import hashlib
-import io
 import json
 import os
 from pathlib import Path, PurePosixPath
 import re
 import sys
+import subprocess
 import tarfile
 import tempfile
 import time
@@ -85,6 +85,24 @@ def receive(source, dest):
             return
 
 
+def follow(dest, ssh_command, attempts=4):
+    """Drain a remote stream without shell text conversion; reconnect on interruption."""
+    if not ssh_command or attempts < 1:
+        raise ValueError("Supply a stream command and a positive attempt count")
+    for attempt in range(attempts):
+        with subprocess.Popen(ssh_command, stdout=subprocess.PIPE) as proc:
+            try:
+                receive(proc.stdout, dest)
+                if proc.wait(timeout=15) != 0:
+                    raise OSError("Remote stream exited unsuccessfully")
+                return
+            except (EOFError, OSError, ValueError, subprocess.TimeoutExpired):
+                proc.kill()
+                if attempt+1 == attempts:
+                    raise
+                time.sleep(1)
+
+
 def restore(dest, raw):
     if not (dest/"99-final.tgz").is_file():
         raise ValueError("Final inventory not recovered")
@@ -119,10 +137,14 @@ if __name__=="__main__":
     put.add_argument("phase");put.add_argument("names",nargs="+")
     commands.add_parser("stream").add_argument("spool",type=Path)
     commands.add_parser("receive").add_argument("dest",type=Path)
+    watcher=commands.add_parser("follow")
+    watcher.add_argument("dest",type=Path)
+    watcher.add_argument("ssh_command",nargs=argparse.REMAINDER)
     get=commands.add_parser("restore")
     get.add_argument("dest",type=Path);get.add_argument("raw",type=Path)
     a=parser.parse_args()
     if a.command=="checkpoint": checkpoint(a.root,a.spool,a.phase,a.names)
     elif a.command=="stream": stream(a.spool,sys.stdout.buffer)
     elif a.command=="receive": receive(sys.stdin.buffer,a.dest)
+    elif a.command=="follow": follow(a.dest,a.ssh_command)
     else: restore(a.dest,a.raw)

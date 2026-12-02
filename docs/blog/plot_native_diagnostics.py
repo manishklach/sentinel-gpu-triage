@@ -10,7 +10,7 @@ from matplotlib.lines import Line2D
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 registry = json.loads((ROOT/"docs/registry/registry.json").read_bytes())
-entries = registry["diagnostics"]
+entries = [d for d in registry["diagnostics"] if "card_url" not in d]
 labels = [d["summary"]["gpu"].removeprefix("NVIDIA ") for d in entries]
 plt.rcParams.update({"figure.facecolor":"#faf9f5","axes.facecolor":"#faf9f5","font.size":10,
                      "axes.spines.top":False,"axes.spines.right":False})
