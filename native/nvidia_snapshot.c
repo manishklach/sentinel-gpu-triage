@@ -1,4 +1,5 @@
 /* Passive, per-physical-device NVML snapshot; counters keep their native scope. */
+#define _GNU_SOURCE
 #include <nvml.h>
 #include <dlfcn.h>
 #include <time.h>
