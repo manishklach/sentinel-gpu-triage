@@ -1,0 +1,45 @@
+{
+  "gpu": "NVIDIA H200",
+  "median_ms": 0.0098240003,
+  "p95_ms": 0.0104,
+  "min_ms": 0.00963199977,
+  "max_ms": 0.0108160004,
+  "before": {
+    "kind": "nvml_snapshot",
+    "unix_s": 1796234797,
+    "nvml_index": 0,
+    "uuid": "allocation-gpu-0",
+    "pci_bus_id": "00000000:18:00.0",
+    "ecc_volatile_corrected": 0,
+    "ecc_volatile_uncorrected": 0,
+    "ecc_aggregate_corrected": 0,
+    "ecc_aggregate_uncorrected": 0,
+    "pcie_replay_count": 0,
+    "correctable_remapped_rows": 0,
+    "uncorrectable_remapped_rows": 0,
+    "remap_pending": 0,
+    "remap_failed": 0
+  },
+  "after": {
+    "kind": "nvml_snapshot",
+    "unix_s": 1796234797,
+    "nvml_index": 0,
+    "uuid": "allocation-gpu-0",
+    "pci_bus_id": "00000000:18:00.0",
+    "ecc_volatile_corrected": 0,
+    "ecc_volatile_uncorrected": 0,
+    "ecc_aggregate_corrected": 0,
+    "ecc_aggregate_uncorrected": 0,
+    "pcie_replay_count": 0,
+    "correctable_remapped_rows": 0,
+    "uncorrectable_remapped_rows": 0,
+    "remap_pending": 0,
+    "remap_failed": 0
+  },
+  "ring": {
+    "kind": "log_unavailable",
+    "source": "linux_kernel_ring",
+    "errno": 1,
+    "reason": "Operation not permitted"
+  }
+}

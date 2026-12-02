@@ -282,3 +282,5 @@ build/nvidia-kernel-log > visible-kernel-events.ndjson
 - **Coverage.** Discovery is capability-based. Driver support, container visibility, MIG, permissions and device generation determine the available fields and JIT support. A per-device check failure is recorded and scanning continues. Missing driver libraries must be installed for the corresponding executable to load. A successful pattern check covers one workload and memory allocation.
 
 The [live A40 validation](results/native-a40-2026-12-02/README.md) includes all 32 CUDA-event durations, both reliability snapshots, the kernel-ring permission result and a replayable inventory.
+
+[H200 and B300 SXM6 AC native diagnostics](results/native-h200-b300-2026-12-02/README.md) add matched kernel timings and readable ECC totals on one placement per GPU.

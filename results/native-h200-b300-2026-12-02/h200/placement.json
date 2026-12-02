@@ -1,0 +1,10 @@
+{
+  "pod_id": "5mfstjvsubauue",
+  "created_at": "2026-12-02T18:06:34.772Z",
+  "rate_usd_hour": 5.29,
+  "data_center": "US-NC-1",
+  "image": "runpod/pytorch:2.4.0-py3.11-cuda12.4.1-devel-ubuntu22.04",
+  "gpu_type": "NVIDIA H200",
+  "source_commit": "aa2fe349a33ce30b1384180b66aaf9d4c538001b",
+  "original_archive_sha256": "d12caf8b1ec69d419ee9534d045db580f4ee8707067b78c0455aa602f574d80b"
+}

@@ -1,0 +1,5 @@
+make: python3-config: No such file or directory
+mkdir -p build
+cc -std=c11 -O2 -Wall -Wextra -Werror -I/usr/local/cuda/include native/nvidia_kernel_check.c -L/usr/local/cuda/lib64/stubs -lcuda -o build/nvidia-kernel-check
+cc -std=c11 -O2 -Wall -Wextra -Werror -I/usr/local/cuda/include native/nvidia_snapshot.c -L/usr/local/cuda/lib64/stubs -lnvidia-ml -ldl -o build/nvidia-snapshot
+cc -std=c11 -O2 -Wall -Wextra -Werror native/nvidia_kernel_log.c -o build/nvidia-kernel-log
