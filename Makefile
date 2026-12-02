@@ -48,3 +48,6 @@ $(BUILD)/amd-probe: native/amd_probe.c | $(BUILD)
 
 $(BUILD)/hip-peer: native/hip_peer.c | $(BUILD)
 	$(CC) -std=gnu11 $(CFLAGS) -D__HIP_PLATFORM_AMD__ -I$(HIP_HOME)/include $< -L$(HIP_LIBDIR) -lamdhip64 -pthread -o $@
+
+$(BUILD)/peer-energy: native/peer_energy.c | $(BUILD)
+	$(CC) -std=c11 $(CFLAGS) -I$(CUDA_HOME)/include $< -L$(CUDA_HOME)/lib64 -L$(CUDA_HOME)/lib64/stubs -lcudart -lnvidia-ml -pthread -o $@

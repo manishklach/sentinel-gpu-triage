@@ -110,6 +110,10 @@ build/nvlink-delta /tmp/h100/duplex/0/before-nvlink-payload-kib.log /tmp/h100/du
 
 [Five-pair graphs and interpretation](docs/blog/when-a-gpu-slows-down.md#h100-sxm-under-simultaneous-load) · [H100 SXM trial report and telemetry](results/dual-h100-nvlink-2026-12-01/README.md)
 
+### GPU energy per transferred GB
+
+A native C peer-copy workload records the total-energy counter on both GPUs at each phase boundary. Two passes on dual A100 SXM4 GPUs measured 0.781–0.785 gross J/GB with simultaneous traffic. [Per-device energy, power cross-check and benchmark](results/dual-a100-energy-2026-12-01/README.md)
+
 ## Implementation
 
 ### Monitor a Linux workload
