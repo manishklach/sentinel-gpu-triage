@@ -8,13 +8,16 @@ Each GPU ran the pinned Qwen2.5-0.5B checkpoint in FP16 with a 128-token prompt.
 | NVIDIA H200 | 1 | request | 2,048 | 2,916.79 | 135.36 | 95.04 | 1.4242 | 1.4079–1.4332 |
 | NVIDIA H200 | 8 | decode | 16,352 | 3,451.64 | 146.64 | 694.72 | 0.2111 | 0.2104–0.2120 |
 | NVIDIA H200 | 8 | request | 16,384 | 3,451.64 | 146.24 | 694.15 | 0.2107 | 0.2100–0.2116 |
+| NVIDIA B300 SXM6 AC | 1 | decode | 2,044 | 5,298.89 | 243.94 | 94.10 | 2.5924 | 2.4891–2.8496 |
+| NVIDIA B300 SXM6 AC | 1 | request | 2,048 | 5,323.38 | 244.40 | 94.02 | 2.5993 | 2.4875–2.8440 |
+| NVIDIA B300 SXM6 AC | 8 | decode | 16,352 | 5,442.65 | 259.53 | 779.74 | 0.3328 | 0.3282–0.3348 |
+| NVIDIA B300 SXM6 AC | 8 | request | 16,384 | 5,442.65 | 258.80 | 779.06 | 0.3322 | 0.3276–0.3341 |
 
 Request includes the prompt forward pass and counts all generated tokens. Decode begins once the first output token per sequence is available. Rows pool joules, time and tokens before division. Mean watts equal GPU joules divided by elapsed seconds. J/token includes idle draw during the measured window and excludes CPU, network and facility power. The idle reference was measured after model warmup.
 
 - NVIDIA H200 measured 115.11 W during the idle window. PyTorch 2.4.1+cu124, CUDA 12.4, Transformers 4.46.3. [Raw evidence](h200/evidence.json) · [Verified summary](h200/summary.json)
+- NVIDIA B300 SXM6 AC measured 231.43 W during the idle window. PyTorch 2.9.1+cu130, CUDA 13.0, Transformers 4.46.3. [Raw evidence](b300/evidence.json) · [Verified summary](b300/summary.json)
 
 Replay either summary with `python results/summarize_token_energy.py path/to/evidence.json --sha256 EXPECTED_DIGEST` from the repository root. Each summary records the SHA-256 checked against the acquisition host. Raw evidence contains synchronized boundaries and prompt and generated IDs. Short prefill intervals can show no counter advance and cannot resolve prefill power reliably.
 
-## B300 acquisition
-
-The single B300 SXM6 pod was provisioned at $10.49/hour. Its last observed logs showed the CUDA image downloading. The budget watchdog terminated the pod, and Runpod subsequently returned HTTP 404 for its ID. No B300 evidence was recovered. The table therefore contains only H200 measurements.
+The first B300 PC attempt ended during image download. The retry on B300 SXM6 AC completed all eight runs. GPU placements and CUDA/PyTorch versions differ, so the comparison describes these two trials.

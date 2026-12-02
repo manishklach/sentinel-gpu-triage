@@ -1,0 +1,111 @@
+{
+  "sha256": "1d36025f01e91ae18cc4ae275e0f1abb091a94f7e5ee2035c410565c720e8e7b",
+  "gpu": "NVIDIA B300 SXM6 AC",
+  "model": "Qwen/Qwen2.5-0.5B",
+  "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+  "idle_W": 231.43304885063296,
+  "windows": [
+    {
+      "batch": 1,
+      "phase": "prefill",
+      "repeats": 4,
+      "output_tokens": 4,
+      "elapsed_s": 0.05953322,
+      "gpu_J": 24.486,
+      "mean_W": 411.2997751507478,
+      "tokens_s": 67.1893776281545,
+      "J_per_output_token": 6.1215,
+      "repeat_J_per_token": [
+        0.0,
+        0.0,
+        24.486,
+        0.0
+      ]
+    },
+    {
+      "batch": 1,
+      "phase": "decode",
+      "repeats": 4,
+      "output_tokens": 2044,
+      "elapsed_s": 21.722148353,
+      "gpu_J": 5298.894,
+      "mean_W": 243.93968376834977,
+      "tokens_s": 94.09750669149201,
+      "J_per_output_token": 2.5924138943248534,
+      "repeat_J_per_token": [
+        2.8495968688845403,
+        2.4924148727984345,
+        2.4890626223091976,
+        2.5385812133072405
+      ]
+    },
+    {
+      "batch": 1,
+      "phase": "request",
+      "repeats": 4,
+      "output_tokens": 2048,
+      "elapsed_s": 21.781681573,
+      "gpu_J": 5323.38,
+      "mean_W": 244.39710874291367,
+      "tokens_s": 94.02396197631715,
+      "J_per_output_token": 2.599306640625,
+      "repeat_J_per_token": [
+        2.84403125,
+        2.487546875,
+        2.532025390625,
+        2.533623046875
+      ]
+    },
+    {
+      "batch": 8,
+      "phase": "prefill",
+      "repeats": 4,
+      "output_tokens": 32,
+      "elapsed_s": 0.059432784,
+      "gpu_J": 0.0,
+      "mean_W": 0.0,
+      "tokens_s": 538.4233725278627,
+      "J_per_output_token": 0.0,
+      "repeat_J_per_token": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "batch": 8,
+      "phase": "decode",
+      "repeats": 4,
+      "output_tokens": 16352,
+      "elapsed_s": 20.970976392,
+      "gpu_J": 5442.648,
+      "mean_W": 259.5324079462633,
+      "tokens_s": 779.7443330410669,
+      "J_per_output_token": 0.33284295499021527,
+      "repeat_J_per_token": [
+        0.3339554794520548,
+        0.3347764187866928,
+        0.3344055772994129,
+        0.32823434442270055
+      ]
+    },
+    {
+      "batch": 8,
+      "phase": "request",
+      "repeats": 4,
+      "output_tokens": 16384,
+      "elapsed_s": 21.030409176,
+      "gpu_J": 5442.648,
+      "mean_W": 258.7989589004847,
+      "tokens_s": 779.0623502797795,
+      "J_per_output_token": 0.33219287109375,
+      "repeat_J_per_token": [
+        0.33330322265625,
+        0.33412255859375,
+        0.33375244140625,
+        0.32759326171875
+      ]
+    }
+  ]
+}
