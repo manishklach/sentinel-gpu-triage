@@ -250,3 +250,5 @@ The native NVML sampler records device GPU-active time (%), memory read/write ac
 | B300 | 8 | 779.06 | 14.86 | 10.26 |
 
 These four-repeat archives contain the synchronized start, first-token and end boundaries. Per-token tail latency and utilization samples require a new instrumented run.
+
+A live single-A40 trial validated per-token events, all five NVML fields, and provider-reported location. Runpod assigned CA-MTL-1 in NORTH_AMERICA. [A40 latency, utilization, PCIe bandwidth and placement](results/a40-inference-performance-2026-12-02/README.md)

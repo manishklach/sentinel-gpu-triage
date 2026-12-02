@@ -1,0 +1,14 @@
+{
+  "provider": "Runpod",
+  "pod_id": "8u10mtq6i0w3t4",
+  "created_at": "2026-12-02T12:29:42.089Z",
+  "data_center_id": "CA-MTL-1",
+  "catalog_name": "CA-MTL-1",
+  "region": "NORTH_AMERICA",
+  "gpu_type": "NVIDIA A40",
+  "evidence_sha256": "5e898ac4c7512371a249d0ab8fdf2341c5f4b1924ab2f5f1b6b117454470f5c1",
+  "source": [
+    "get-pod",
+    "get-data-center"
+  ]
+}
