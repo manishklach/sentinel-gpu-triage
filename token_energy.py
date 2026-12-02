@@ -47,7 +47,13 @@ def main():
     parser.add_argument("--repeats", type=int, default=2)
     parser.add_argument("--idle-seconds", type=int, default=5)
     parser.add_argument("--output", type=Path, help="new raw JSON evidence file")
+    parser.add_argument("--trace-library", type=Path, help="optional CUPTI collector shared library")
+    parser.add_argument("--trace-output", type=Path, help="new raw activity TSV")
+    parser.add_argument("--step-boundary", action="store_true", help="synchronize after the first decode step for paired control and trace runs")
     args = parser.parse_args()
+    if bool(args.trace_library) != bool(args.trace_output) or (args.trace_library and not args.step_boundary):
+        parser.error("trace collection requires --trace-library, --trace-output and --step-boundary")
+    tracer = None
     revision = args.revision or (REVISION if args.model == MODEL else None)
     if not revision or len(revision) != 40 or any(c not in "0123456789abcdef" for c in revision):
         parser.error("supply a pinned model revision")
@@ -68,19 +74,29 @@ def main():
     repeats = 1 + n // max(1, len(tokenizer(PROMPT).input_ids))
     prompt = tokenizer(PROMPT * (repeats + 1), return_tensors="pt").input_ids[:, :n].cuda()
     assert prompt.shape == (1, n)
-    def run(batch, length):
+    def run(batch, length, measured=False):
         inputs = prompt.repeat(batch, 1)
         tokens = []
         start = read()
+        if tracer and measured:
+            tracer.trace_mark(b"start", batch)
         out = model(inputs, use_cache=True)
         token = out.logits[:, -1].argmax(dim=-1, keepdim=True)
         tokens.append(token)
         first = read()
-        for _ in range(length - 1):
+        if tracer and measured:
+            tracer.trace_mark(b"decode", batch)
+        for step in range(length - 1):
             out = model(token, past_key_values=out.past_key_values, use_cache=True)
             token = out.logits[:, -1].argmax(dim=-1, keepdim=True)
             tokens.append(token)
+            if step == 0 and measured and args.step_boundary:
+                torch.cuda.synchronize()
+                if tracer:
+                    tracer.trace_mark(b"step_end", batch)
         end = read()
+        if tracer and measured:
+            tracer.trace_mark(b"end", batch)
         ids = torch.cat(tokens, dim=1).cpu()
         assert ids.shape == (batch, length) and torch.equal(ids, ids[:1].expand_as(ids))
         return dict(batch=batch, start=start, first=first, end=end, ids=ids[0].tolist())
@@ -89,15 +105,24 @@ def main():
     start = read()
     time.sleep(args.idle_seconds)
     idle = [start, read()]
+    if args.trace_library:
+        tracer = C.CDLL(str(args.trace_library.resolve()))
+        tracer.trace_open.argtypes = [C.c_char_p]
+        tracer.trace_mark.argtypes = [C.c_char_p, C.c_int]
+        tracer.trace_open(str(args.trace_output).encode())
     rows = []
     for repeat in range(args.repeats):
         order = args.batches if repeat % 2 == 0 else reversed(args.batches)
         for batch in order:
-            rows.append(dict(run(batch, args.output_tokens), repeat=repeat + 1))
+            rows.append(dict(run(batch, args.output_tokens, measured=True), repeat=repeat + 1))
     result = dict(model=args.model, revision=revision,
                   protocol=dict(prompt_tokens=n, output_tokens=args.output_tokens, batches=args.batches, repeats=args.repeats, idle_seconds=args.idle_seconds), gpu=torch.cuda.get_device_name(0),
                   torch=torch.__version__, cuda=torch.version.cuda, transformers=transformers.__version__,
                   prompt_ids=prompt[0].tolist(), dtype="float16", idle=idle, runs=rows)
+    if tracer:
+        tracer.trace_close()
+    if args.step_boundary:
+        result["protocol"]["step_boundary"] = True
     if args.output:
         with args.output.open("x") as stream:
             json.dump(result, stream, separators=(",", ":"))

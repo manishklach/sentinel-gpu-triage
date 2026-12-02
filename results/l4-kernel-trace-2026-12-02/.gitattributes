@@ -1,0 +1,3 @@
+canary.tsv -text
+control.json -text
+traced.json -text

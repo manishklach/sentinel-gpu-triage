@@ -223,3 +223,7 @@ After building the C core with `make`, run `python3 results/audit.py` to recompu
 ## License
 
 SENTINEL is distributed under the [MIT License](LICENSE).
+
+### CUDA kernel traces
+
+The optional C CUPTI collector records per-launch timing and resources during prefill and decode. On a single L4 the first decode step issued 1,029 kernels at batch 1 and 1,053 at batch 8. [Timeline, control comparison, raw activity and replay instructions](results/l4-kernel-trace-2026-12-02/README.md)

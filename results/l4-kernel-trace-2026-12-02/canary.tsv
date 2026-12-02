@@ -1,0 +1,11 @@
+version	22
+mark	1796203687571129306	start	1
+mark	1796203687590809775	end	1
+kernel	1796203687587589684	1796203687587591156	0	7	1	2,1,1	128,1,1	18	0	0	_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_21CUDAFunctorOnSelf_addIiEENS_6detail5ArrayIPcLi2EEEEEviT0_T1_
+kernel	1796203687590659571	1796203687590660883	0	7	2	2,1,1	128,1,1	18	0	0	_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_21CUDAFunctorOnSelf_addIiEENS_6detail5ArrayIPcLi2EEEEEviT0_T1_
+kernel	1796203687590673107	1796203687590674259	0	7	3	2,1,1	128,1,1	18	0	0	_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_21CUDAFunctorOnSelf_addIiEENS_6detail5ArrayIPcLi2EEEEEviT0_T1_
+kernel	1796203687590684531	1796203687590685715	0	7	4	2,1,1	128,1,1	18	0	0	_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_21CUDAFunctorOnSelf_addIiEENS_6detail5ArrayIPcLi2EEEEEviT0_T1_
+kernel	1796203687590696050	1796203687590697234	0	7	5	2,1,1	128,1,1	18	0	0	_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_21CUDAFunctorOnSelf_addIiEENS_6detail5ArrayIPcLi2EEEEEviT0_T1_
+kernel	1796203687590711826	1796203687590712978	0	7	6	2,1,1	128,1,1	18	0	0	_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_21CUDAFunctorOnSelf_addIiEENS_6detail5ArrayIPcLi2EEEEEviT0_T1_
+kernel	1796203687590722898	1796203687590724050	0	7	7	2,1,1	128,1,1	18	0	0	_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_21CUDAFunctorOnSelf_addIiEENS_6detail5ArrayIPcLi2EEEEEviT0_T1_
+dropped	0

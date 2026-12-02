@@ -51,3 +51,10 @@ $(BUILD)/hip-peer: native/hip_peer.c | $(BUILD)
 
 $(BUILD)/peer-energy: native/peer_energy.c | $(BUILD)
 	$(CC) -std=c11 $(CFLAGS) -I$(CUDA_HOME)/include $< -L$(CUDA_HOME)/lib64 -L$(CUDA_HOME)/lib64/stubs -lcudart -lnvidia-ml -pthread -o $@
+
+CUPTI_HOME ?= $(CUDA_HOME)/extras/CUPTI
+.PHONY: kernel-trace
+kernel-trace: $(BUILD)/libkernel_trace.so
+
+$(BUILD)/libkernel_trace.so: native/kernel_trace.c | $(BUILD)
+	$(CC) -std=gnu11 $(CFLAGS) -shared -fPIC -I$(CUDA_HOME)/include -I$(CUPTI_HOME)/include $< -L$(CUPTI_HOME)/lib64 -Wl,-rpath,$(CUPTI_HOME)/lib64 -lcupti -o $@
