@@ -11,6 +11,8 @@ On the same Runpod H200, CUDA Graph replay saved **7.82 ms per decoded token for
 
 A fresh H200 ran both batch sizes on the same device. CUDA Graph replay delivered 3.93× eager throughput at batch 1 and 3.57× at batch 8 for Qwen2.5-0.5B. For 7B the gains were 1.90× and 1.58×. At batch 8, replay reached 2,595 and 975 output tokens/s respectively, with per-sequence p95 intervals of 3.05 and 8.14 ms. [Technical blog](docs/blog/is-decode-waiting.md#eight-sequences-on-the-same-h200) · [Throughput and energy](docs/blog/h200-batch-energy.png) · [Launch gaps and latency](docs/blog/h200-batch-latency.png) · [Four verified bundles](results/h200-graph-batches-2026-12-02/README.md)
 
+On a separate H200, graph replay raised Qwen2.5-7B batch-8 SM activity from 32.78% to 52.47% and measured DRAM bandwidth utilization from 23.63% to 37.62%. [GPM measurements, launch gaps and copy cross-check](results/h200-decode-activity-2026-12-02/README.md)
+
 [GPU Lottery registry](docs/registry/README.md) · Sortable allocation cards, raw measurements, exclusions and downloadable JSON.
 
 Two distinct H200s ran the same frozen protocol. At batch 8 over repeats 2–8, US-NC-1 delivered 688.10 tokens/s at 0.2083 J/token and US-GA-2 delivered 728.21 tokens/s at 0.2110 J/token. Both native known-answer checks passed. [Technical blog and graphs](docs/blog/two-h200s.md) · [Comparison and evidence](results/h200-lottery-pilot-2026-12-02/comparison.md)

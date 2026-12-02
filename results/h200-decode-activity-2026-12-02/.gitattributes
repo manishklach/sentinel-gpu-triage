@@ -1,0 +1,6 @@
+runs.json -text
+*.gz -text
+SHA256SUMS -text
+profiling.txt -text
+calibration.json -text
+*.sha256 -text

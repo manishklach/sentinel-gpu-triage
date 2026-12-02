@@ -19,7 +19,7 @@ STEPS = 128
 
 
 @torch.inference_mode()
-def main(dest, model_id=MODEL, revision=REVISION, batch=1):
+def main(dest, model_id=MODEL, revision=REVISION, batch=1, activity=False):
     dest.mkdir()
     gpu = torch.cuda.get_device_name()
     assert torch.cuda.device_count() == 1 and gpu == "NVIDIA H200"
@@ -59,6 +59,10 @@ def main(dest, model_id=MODEL, revision=REVISION, batch=1):
     with torch.cuda.graph(graph):
         step()
 
+    monitor = None
+    if activity:
+        from decode_activity import ActivityWindow
+        monitor = ActivityWindow()
     rows = []
     for mode in ["eager", "graph", "graph", "eager"] * 2:
         reset()
@@ -66,6 +70,9 @@ def main(dest, model_id=MODEL, revision=REVISION, batch=1):
         events = [torch.cuda.Event(enable_timing=True) for _ in range(STEPS+1)]
         for event in events:
             event.record()
+        if monitor:
+            torch.cuda.synchronize()
+            monitor.begin()
         start = read()
         events[0].record()
         for i in range(STEPS):
@@ -75,6 +82,10 @@ def main(dest, model_id=MODEL, revision=REVISION, batch=1):
         end = read()
         rows.append(dict(mode=mode, start=start, end=end, ids=(history[:, 0] if batch == 1 else history).tolist(),
                          step_ms=[a.elapsed_time(b) for a,b in zip(events, events[1:])]))
+        if monitor:
+            rows[-1]['activity'] = monitor.finish()
+    if monitor:
+        monitor.close()
     data = dict(batch=batch, gpu=gpu, pod=os.environ["RUNPOD_POD_ID"], model=model_id, revision=revision,
                 device_hash=hashlib.sha256(str(torch.cuda.get_device_properties(0).uuid).encode()).hexdigest(),
                 torch=str(torch.__version__), cuda=torch.version.cuda, prompt=prompt.tolist(), rows=rows)
@@ -103,7 +114,8 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("--size", choices=["0.5B", "7B"], default="0.5B")
     parser.add_argument('--batch', type=int, choices=[1, 8], default=1)
+    parser.add_argument('--activity', action='store_true', help='capture NVML GPM and utilization history')
     args = parser.parse_args()
     models = {"0.5B": (MODEL, REVISION),
               "7B": ("Qwen/Qwen2.5-7B", "d149729398750b98c0af14eb82c78cfe92750796")}
-    main(args.output, *models[args.size], batch=args.batch)
+    main(args.output, *models[args.size], batch=args.batch, activity=args.activity)
