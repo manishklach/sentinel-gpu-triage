@@ -51,6 +51,7 @@ def main():
     parser.add_argument("--trace-library", type=Path, help="optional CUPTI collector shared library")
     parser.add_argument("--trace-output", type=Path, help="new raw activity TSV")
     parser.add_argument("--step-boundary", action="store_true", help="synchronize after the first decode step for paired control and trace runs")
+    parser.add_argument("--kv-cache", action="store_true", help="capture standard per-layer KV tensor metadata")
     parser.add_argument("--performance", action="store_true",
                         help="record GPU token-completion events and poll the native NVML library")
     parser.add_argument("--sample-ms", type=int, default=200)
@@ -93,6 +94,9 @@ def main():
         if events:
             events[0].record()
         first = read()
+        if measured and args.kv_cache:
+            from kv_cache import cache_snapshot
+            prefill_cache = cache_snapshot(out.past_key_values, batch)
         if tracer and measured:
             tracer.trace_mark(b"decode", batch)
         for step in range(length - 1):
@@ -111,6 +115,8 @@ def main():
         ids = torch.cat(tokens, dim=1).cpu()
         assert ids.shape == (batch, length) and torch.equal(ids, ids[:1].expand_as(ids))
         row = dict(batch=batch, start=start, first=first, end=end, ids=ids[0].tolist())
+        if measured and args.kv_cache:
+            row["kv_cache"] = dict(prefill=prefill_cache, end=cache_snapshot(out.past_key_values, batch))
         if events:
             row["itl_ms"] = [a.elapsed_time(b) for a, b in zip(events, events[1:])]
         return row
@@ -141,7 +147,8 @@ def main():
     if tracer:
         tracer.trace_close()
     if args.performance:
-        result["samples"] = samples
+        result["samples"] = samples.pop("samples")
+        result["health_window"] = samples
         result["protocol"]["sample_ms"] = args.sample_ms
     if args.step_boundary:
         result["protocol"]["step_boundary"] = True
