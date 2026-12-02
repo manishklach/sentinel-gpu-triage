@@ -2,7 +2,7 @@
 
 [GPU Lottery registry](docs/registry/README.md) · Sortable allocation cards, raw measurements, exclusions and downloadable JSON.
 
-Two distinct H200s ran the same frozen protocol. At batch 8 over repeats 2–8, US-NC-1 delivered 688.10 tokens/s at 0.2083 J/token and US-GA-2 delivered 728.21 tokens/s at 0.2110 J/token. Both native known-answer checks passed. [Comparison and evidence](results/h200-lottery-pilot-2026-12-02/comparison.md)
+Two distinct H200s ran the same frozen protocol. At batch 8 over repeats 2–8, US-NC-1 delivered 688.10 tokens/s at 0.2083 J/token and US-GA-2 delivered 728.21 tokens/s at 0.2110 J/token. Both native known-answer checks passed. [Technical blog and graphs](docs/blog/two-h200s.md) · [Comparison and evidence](results/h200-lottery-pilot-2026-12-02/comparison.md)
 
 SENTINEL records what a Linux system does while a workload runs. Use it to investigate CPU contention, memory pressure, disk and network activity, or an NVIDIA GPU slowdown. The host collector records timestamped component counters and hardware attributes. The GPU runner adds a correctness check, controlled workload phases and an auditable diagnosis. Longitudinal degradation detection and workload recovery after faults are goals for future validation.
 

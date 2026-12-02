@@ -28,3 +28,7 @@ python results/summarize_token_energy.py results/h200-b300-token-energy-2026-12-
 ```
 
 The verifier rejects an incomplete run sequence, a decreasing energy counter, and non-increasing timestamps. Each reported repeat contributes its actual elapsed seconds and token count to the pooled ratios. To rebuild both figures, install Matplotlib and run `python docs/blog/plot_token_energy.py`. The plotter checks each saved summary against the replay before drawing the figures. [Raw measurements and summaries](../../results/h200-b300-token-energy-2026-12-02/README.md) · [Trial comparison](what-did-one-token-cost.md)
+
+## Two H200 pilot allocations
+
+The matched pilot compares inference throughput, gross GPU energy and token-ready latency across three repeat windows, with phase recovery for each allocation. [Two H200s, one prompt, and a 40-token/s gap](two-h200s.md)
