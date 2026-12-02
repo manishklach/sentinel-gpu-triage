@@ -5,6 +5,7 @@ import json
 import os
 import re
 import subprocess
+from pathlib import Path
 from components import hardware_snapshot
 
 
@@ -32,6 +33,9 @@ def snapshot(directory, stage, device, since):
         "nvlink-data-rate": ["-dr"],
     }.items():
         commands[name] = ["nvidia-smi", "nvlink", "-i", device, *flags]
+    native_snapshot = Path(__file__).resolve().parent / "build" / "nvidia-snapshot"
+    if native_snapshot.is_file():
+        commands["nvidia-reliability-all"] = [str(native_snapshot)]
     manifest = {}
     for name, argv in commands.items():
         item = manifest[name] = {"argv": argv, "collected_utc": datetime.now(timezone.utc).isoformat()}
@@ -42,7 +46,8 @@ def snapshot(directory, stage, device, since):
             continue
         if proc.stderr:
             item["stderr"] = proc.stderr.decode(errors="replace").strip()[:2048]
-        if proc.returncode:
+        keep_diagnostics = name == "nvidia-reliability-all" and bool(proc.stdout)
+        if proc.returncode and not keep_diagnostics:
             item.update(status="unavailable", exit_code=proc.returncode)
             continue
         content = proc.stdout
@@ -52,11 +57,16 @@ def snapshot(directory, stage, device, since):
             content = b"".join(line for line in content.splitlines(keepends=True)
                                if EVENT.search(line.decode(errors="replace")))
         data = content[-MAX_BYTES:]
+        if name == "nvidia-reliability-all" and len(data) < len(content):
+            data = data.partition(b"\n")[2]
         path = directory / f"{stage}-{name}.log"
         path.write_bytes(data)
         item.update(status="captured" if data else "empty", file=path.name,
                     truncated=len(content) > len(data), bytes=len(data),
                     sha256=hashlib.sha256(data).hexdigest())
+        if proc.returncode:
+            item.update(status="partial" if b'"kind":"nvml_snapshot"' in data else "unavailable",
+                        exit_code=proc.returncode)
     hardware = directory / f"{stage}-hardware.json"
     hardware.write_text(json.dumps(hardware_snapshot(), indent=2), encoding="utf-8")
     manifest["hardware"] = {"status": "captured", "file": hardware.name,

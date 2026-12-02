@@ -264,3 +264,19 @@ Pass `--kv-cache --performance` to the single-GPU inference benchmark to capture
 ### L40S allocation dress rehearsal
 
 One live L40S placement completed the matched-stack inference protocol, a read-only GEMM control with one retry, integer canaries and separate KV-cache and device-responsiveness measurements. The counter bound rejected both throttle fractions; all 227 DCGM queries encountered host-engine connection errors. The independently replayed card keeps both limitations alongside the measured results. [Allocation card and numerical evidence](results/l40s-dress-rehearsal-2026-12-02/card.md)
+
+### Native NVIDIA kernel and reliability diagnostics
+
+On a Linux NVIDIA host, build with `make nvidia-diagnostics` using CUDA Driver and NVML development headers and link libraries. The three C tools emit newline-delimited JSON. The kernel-log tool can also be built alone with `make build/nvidia-kernel-log` on Linux without CUDA.
+
+~~~sh
+build/nvidia-snapshot > before.ndjson
+build/nvidia-kernel-check > kernel-check.ndjson
+build/nvidia-snapshot > after.ndjson
+build/nvidia-kernel-log > visible-kernel-events.ndjson
+~~~
+
+- **Kernel performance and correctness.** The active check visits each CUDA-visible device, JIT-compiles a portable PTX integer-store kernel, warms it once and records 32 CUDA-event timings in milliseconds. Each launch writes 4 MiB of logical payload. The final launch verifies all 1,048,576 output words against a CPU reference. Use the PCI bus ID to correlate a physical device with the NVML snapshot. The timings describe this diagnostic kernel; the CUPTI collector remains the path for tracing application kernels. Cache residency affects throughput derived from the logical byte count.
+- **GPU reliability.** The passive snapshot enumerates NVML-visible physical devices independently of CUDA ordinals. It records UUID, PCI bus ID, volatile and aggregate corrected/uncorrected ECC, PCIe replay count, remapped rows and pending/failure flags. Each failed query retains its vendor status and numeric code. Compare snapshots for the same UUID and counter lifetime; decreases can indicate resets. When the binary is built, the existing experiment runner automatically archives its before/after snapshots in the hashed machine-log bundle.
+- **Linux kernel messages.** The C log reader snapshots up to 4 MiB of the visible kernel ring and retains NVIDIA driver, Xid/SXid, NVLink/NVSwitch and PCIe/AER lines. Messages retain their original text, including any device address and timestamp supplied by the source. The scope is host-wide and can include earlier boots' imported log lines when filtering saved input. Use `build/nvidia-kernel-log --stdin < saved-kernel.log` for offline filtering. Read errors and zero matching lines have distinct output records.
+- **Coverage.** Discovery is capability-based. Driver support, container visibility, MIG, permissions and device generation determine the available fields and JIT support. A per-device check failure is recorded and scanning continues. Missing driver libraries must be installed for the corresponding executable to load. A successful pattern check covers one workload and memory allocation.

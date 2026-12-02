@@ -58,3 +58,15 @@ kernel-trace: $(BUILD)/libkernel_trace.so
 
 $(BUILD)/libkernel_trace.so: native/kernel_trace.c | $(BUILD)
 	$(CC) -std=gnu11 $(CFLAGS) -shared -fPIC -I$(CUDA_HOME)/include -I$(CUPTI_HOME)/include $< -L$(CUPTI_HOME)/lib64 -Wl,-rpath,$(CUPTI_HOME)/lib64 -lcupti -o $@
+
+.PHONY: nvidia-diagnostics
+nvidia-diagnostics: $(BUILD)/nvidia-kernel-check $(BUILD)/nvidia-snapshot $(BUILD)/nvidia-kernel-log
+
+$(BUILD)/nvidia-kernel-check: native/nvidia_kernel_check.c native/json_string.h | $(BUILD)
+	$(CC) -std=c11 $(CFLAGS) -I$(CUDA_HOME)/include $< -L$(CUDA_HOME)/lib64/stubs -lcuda -o $@
+
+$(BUILD)/nvidia-snapshot: native/nvidia_snapshot.c native/json_string.h | $(BUILD)
+	$(CC) -std=c11 $(CFLAGS) -I$(CUDA_HOME)/include $< -L$(CUDA_HOME)/lib64/stubs -lnvidia-ml -ldl -o $@
+
+$(BUILD)/nvidia-kernel-log: native/nvidia_kernel_log.c native/json_string.h | $(BUILD)
+	$(CC) -std=c11 $(CFLAGS) $< -o $@
