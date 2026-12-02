@@ -3,6 +3,7 @@ import argparse
 import ctypes as C
 import json
 import time
+from contextlib import nullcontext
 from pathlib import Path
 
 import torch
@@ -50,7 +51,12 @@ def main():
     parser.add_argument("--trace-library", type=Path, help="optional CUPTI collector shared library")
     parser.add_argument("--trace-output", type=Path, help="new raw activity TSV")
     parser.add_argument("--step-boundary", action="store_true", help="synchronize after the first decode step for paired control and trace runs")
+    parser.add_argument("--performance", action="store_true",
+                        help="record GPU token-completion events and poll the native NVML library")
+    parser.add_argument("--sample-ms", type=int, default=200)
     args = parser.parse_args()
+    if args.sample_ms <= 0:
+        parser.error("--sample-ms must be positive")
     if bool(args.trace_library) != bool(args.trace_output) or (args.trace_library and not args.step_boundary):
         parser.error("trace collection requires --trace-library, --trace-output and --step-boundary")
     tracer = None
@@ -77,12 +83,15 @@ def main():
     def run(batch, length, measured=False):
         inputs = prompt.repeat(batch, 1)
         tokens = []
+        events = [torch.cuda.Event(enable_timing=True) for _ in range(length)] if measured and args.performance else []
         start = read()
         if tracer and measured:
             tracer.trace_mark(b"start", batch)
         out = model(inputs, use_cache=True)
         token = out.logits[:, -1].argmax(dim=-1, keepdim=True)
         tokens.append(token)
+        if events:
+            events[0].record()
         first = read()
         if tracer and measured:
             tracer.trace_mark(b"decode", batch)
@@ -90,6 +99,8 @@ def main():
             out = model(token, past_key_values=out.past_key_values, use_cache=True)
             token = out.logits[:, -1].argmax(dim=-1, keepdim=True)
             tokens.append(token)
+            if events:
+                events[step + 1].record()
             if step == 0 and measured and args.step_boundary:
                 torch.cuda.synchronize()
                 if tracer:
@@ -99,7 +110,10 @@ def main():
             tracer.trace_mark(b"end", batch)
         ids = torch.cat(tokens, dim=1).cpu()
         assert ids.shape == (batch, length) and torch.equal(ids, ids[:1].expand_as(ids))
-        return dict(batch=batch, start=start, first=first, end=end, ids=ids[0].tolist())
+        row = dict(batch=batch, start=start, first=first, end=end, ids=ids[0].tolist())
+        if events:
+            row["itl_ms"] = [a.elapsed_time(b) for a, b in zip(events, events[1:])]
+        return row
     for batch in args.batches:
         run(batch, 16)
     start = read()
@@ -111,16 +125,24 @@ def main():
         tracer.trace_mark.argtypes = [C.c_char_p, C.c_int]
         tracer.trace_open(str(args.trace_output).encode())
     rows = []
-    for repeat in range(args.repeats):
-        order = args.batches if repeat % 2 == 0 else reversed(args.batches)
-        for batch in order:
-            rows.append(dict(run(batch, args.output_tokens, measured=True), repeat=repeat + 1))
+    monitoring = nullcontext()
+    if args.performance:
+        from inference_metrics import sample_device
+        monitoring = sample_device(args.sample_ms)
+    with monitoring as samples:
+        for repeat in range(args.repeats):
+            order = args.batches if repeat % 2 == 0 else reversed(args.batches)
+            for batch in order:
+                rows.append(dict(run(batch, args.output_tokens, measured=True), repeat=repeat + 1))
     result = dict(model=args.model, revision=revision,
                   protocol=dict(prompt_tokens=n, output_tokens=args.output_tokens, batches=args.batches, repeats=args.repeats, idle_seconds=args.idle_seconds), gpu=torch.cuda.get_device_name(0),
                   torch=torch.__version__, cuda=torch.version.cuda, transformers=transformers.__version__,
                   prompt_ids=prompt[0].tolist(), dtype="float16", idle=idle, runs=rows)
     if tracer:
         tracer.trace_close()
+    if args.performance:
+        result["samples"] = samples
+        result["protocol"]["sample_ms"] = args.sample_ms
     if args.step_boundary:
         result["protocol"]["step_boundary"] = True
     if args.output:

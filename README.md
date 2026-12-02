@@ -227,3 +227,26 @@ SENTINEL is distributed under the [MIT License](LICENSE).
 ### CUDA kernel traces
 
 The optional C CUPTI collector records per-launch timing and resources during prefill and decode. On a single L4 the first decode step issued 1,029 kernels at batch 1 and 1,053 at batch 8. [Timeline, control comparison, raw activity and replay instructions](results/l4-kernel-trace-2026-12-02/README.md)
+
+### Inference latency, utilization and bandwidth
+
+Use a Linux single-GPU environment, build the C NVML adapter, then enable the performance packet. Replay also accepts older token-energy packets.
+
+~~~sh
+make build/libtriage_nvml.so
+python token_energy.py --performance --sample-ms 200 --output-tokens 512 --repeats 4 --output performance.json
+python results/inference_performance.py performance.json
+~~~
+
+Aggregate output tokens/s includes all sequences and prefill. Model TTFT measures synchronized request start through first token selection, excluding queuing, tokenization and network delivery. Mean decode step time divides wall time after the first token by subsequent steps per sequence. Optional CUDA events record adjacent token-ready intervals on the inference stream, one interval per batch step. The report retains sample count and nearest-rank p50/p95. Event placement and the existing first-token synchronization can affect timings.
+
+The native NVML sampler records device GPU-active time (%), memory read/write active time (%), VRAM used/total (%), and PCIe TX and RX throughput in NVML KB/s. Each rate represents its device-defined sampling window. The replay summarizes polls contained within a request. Short requests may contain no polls, and overlapping hardware windows can repeat a reading. Raw samples retain errors independently of numeric zero. HBM read/write GB/s requires separate DRAM hardware counters. Existing NVLink peer-copy bandwidth results cover inter-GPU transfers.
+
+| Archived longer trial | Batch | Output tokens/s | Mean model TTFT (ms) | Mean decode step (ms) |
+|---|---:|---:|---:|---:|
+| H200 | 1 | 95.04 | 15.80 | 10.51 |
+| H200 | 8 | 694.15 | 16.30 | 11.52 |
+| B300 | 1 | 94.02 | 14.88 | 10.63 |
+| B300 | 8 | 779.06 | 14.86 | 10.26 |
+
+These four-repeat archives contain the synchronized start, first-token and end boundaries. Per-token tail latency and utilization samples require a new instrumented run.

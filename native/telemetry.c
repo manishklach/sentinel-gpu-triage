@@ -65,6 +65,18 @@ const char *triage_query(const char *selector, const char *key, char *out, unsig
     } else if (strcmp(key, "clocks.current.memory") == 0) {
         rc = nvmlDeviceGetClockInfo(gpu, NVML_CLOCK_MEM, &value);
         if (rc == NVML_SUCCESS) snprintf(out, size, "%u", value);
+    } else if (strcmp(key, "gpu_active_pct") == 0 || strcmp(key, "memory_active_pct") == 0) {
+        nvmlUtilization_t rates;
+        rc = nvmlDeviceGetUtilizationRates(gpu, &rates);
+        if (rc == NVML_SUCCESS)
+            snprintf(out, size, "%u", strcmp(key, "gpu_active_pct") == 0 ? rates.gpu : rates.memory);
+    } else if (strcmp(key, "vram_used_pct") == 0) {
+        nvmlMemory_t memory;
+        rc = nvmlDeviceGetMemoryInfo(gpu, &memory);
+        if (rc == NVML_SUCCESS) {
+            if (!memory.total) return "Zero total device memory";
+            snprintf(out, size, "%.4f", 100.0 * memory.used / memory.total);
+        }
     } else if (strcmp(key, "pcie.tx_kbps") == 0 || strcmp(key, "pcie.rx_kbps") == 0) {
         nvmlPcieUtilCounter_t counter = strcmp(key, "pcie.tx_kbps") == 0
             ? NVML_PCIE_UTIL_TX_BYTES : NVML_PCIE_UTIL_RX_BYTES;
