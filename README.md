@@ -1,6 +1,13 @@
 # SENTINEL
 
-On one H200, CUDA Graph replay raised batch-one decode throughput from 92.93 to 365.63 tokens/s while reducing gross decode energy from 1.5034 to 0.4922 J/token. [Technical blog and paired traces](docs/blog/is-decode-waiting.md)
+On the same Runpod H200, CUDA Graph replay saved **7.82 ms per decoded token for Qwen2.5-0.5B** and **5.87 ms for Qwen2.5-7B**. Both models used batch-one FP16 greedy decode with a static KV cache.
+
+| Model | Tokens/s, eager → replay | GPU J/token, eager → replay | Speedup |
+|---|---:|---:|---:|
+| Qwen2.5-0.5B | 94.83 → 367.30 | 1.4083 → 0.4633 | 3.87× |
+| Qwen2.5-7B | 78.75 → 146.43 | 3.1998 → 2.6073 | 1.86× |
+
+[Technical blog](docs/blog/is-decode-waiting.md#does-the-speedup-survive-at-7b) · [Comparison graphs](docs/blog/h200-graph-model-size.png) · [Verified 0.5B bundle](results/h200-graph-model-size-2026-12-02/0.5B/) · [Verified 7B bundle](results/h200-graph-model-size-2026-12-02/7B/) · [Replay guide](docs/acquisition-and-replay.md#replaying-the-h200-model-size-comparison)
 
 [GPU Lottery registry](docs/registry/README.md) · Sortable allocation cards, raw measurements, exclusions and downloadable JSON.
 

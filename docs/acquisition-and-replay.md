@@ -52,3 +52,22 @@ Start with one allocation directory. The two H200s have matching layouts. [North
 | Was the native kernel correct? | `native/kernel.ndjson` | Device-event timings and a final known-answer readback for the diagnostic workload. The before/after snapshots and ring-log outcome are separate files. |
 
 From the repo root, verify one card with `python results/verify_rehearsal_card.py results/h200-lottery-pilot-2026-12-02/gpu-a`. Change the last path component to `gpu-b` for the second card. Use `python results/build_registry.py --check` to replay both alongside the other registry entries and check the published HTML and JSON.
+
+## Replaying the H200 model-size comparison
+
+From the repository root, run the comparison verifier with Python. It checks both on-pod SHA-256 inventories, matches pod and device identity, software stack and prompt across models, and checks output token IDs across eager and replay within each model. The optional plotting command requires Matplotlib.
+
+~~~sh
+python results/compare_graph_models.py results/h200-graph-model-size-2026-12-02
+python docs/blog/plot_graph_model_size.py
+~~~
+
+For each model and execution mode, four untraced windows contribute 512 decoded tokens. Throughput divides that token count by total elapsed time. Gross GPU J/token divides total NVML energy by the same token count. Prefill and graph capture precede the timed window. Mean ms saved per token is the difference between eager and replay in pooled elapsed ms/token. The p95 uses adjacent CUDA-event intervals.
+
+| Metric, eager → replay | Qwen2.5-0.5B | Qwen2.5-7B |
+|---|---:|---:|
+| Mean elapsed ms/token | 10.55 → 2.72 | 12.70 → 6.83 |
+| p95 inter-token latency (ms) | 10.57 → 2.68 | 13.00 → 6.79 |
+| Summed gaps within the traced kernel span (ms) | 18.341 → 0.473 | 18.318 → 0.590 |
+
+Each gap total comes from one separately profiled step, measured from the first kernel start to the last kernel end with overlapping execution merged. Tracing perturbs the timing. Use the untraced windows for latency savings. The earlier standalone 0.5B trial used a different rental; the paired verifier uses the fresh 0.5B and 7B bundles from the same device. [Technical blog](blog/is-decode-waiting.md#does-the-speedup-survive-at-7b) · [Paired graphs](blog/h200-graph-model-size.png) · [Standalone graphs](blog/h200-graph-decode.png) · [0.5B evidence](../results/h200-graph-model-size-2026-12-02/0.5B/) · [7B evidence](../results/h200-graph-model-size-2026-12-02/7B/)
