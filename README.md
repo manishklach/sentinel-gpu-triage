@@ -120,6 +120,17 @@ A separate H100 SXM energy trial measured 0.649 gross J/GB at 741.91 GB/s pooled
 
 A single A100 SXM measured 1.712 gross J/output token at batch 1 and 0.232 at batch 8 on Qwen2.5-0.5B FP16. [Inference measurements, power and token-count definitions](results/a100-token-energy-2026-12-02/README.md)
 
+The longer Runpod protocol collects four repetitions per batch size at 512 output tokens per sequence. [Measurements and raw evidence](results/h200-b300-token-energy-2026-12-02/README.md)
+
+To repeat an inference-energy trial, use a Linux CUDA environment with PyTorch, Transformers and a single NVML-visible GPU. The archived trials use Transformers 4.46.3, a pinned checkpoint, FP16, a fixed prompt, greedy cached decoding and GPU synchronization at the measurement boundaries.
+
+~~~sh
+python3 token_energy.py --prompt-tokens 128 --output-tokens 512 --batches 1 8 --repeats 4 --idle-seconds 10 --output evidence.json
+python3 results/summarize_token_energy.py evidence.json
+~~~
+
+For a different compatible causal language model, pass both `--model` and its 40-character `--revision`. The runner warms each batch size, alternates the batch order each repeat, and retains timestamps, millijoule readings, environment versions and token IDs. The offline report computes watts, throughput, and gross joules per output token from pooled totals. Request includes prefill and every output token. Decode excludes the first token. Short prefill windows may be below the NVML counter update interval; use longer windows for energy comparisons. Wattage covers the single GPU during model execution, including idle draw. The benchmark excludes tokenization, loading and host energy.
+
 ## Implementation
 
 ### Monitor a Linux workload

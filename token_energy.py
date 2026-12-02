@@ -1,7 +1,9 @@
 """Measure gross single-GPU energy during fixed-length greedy generation."""
+import argparse
 import ctypes as C
 import json
 import time
+from pathlib import Path
 
 import torch
 import transformers
@@ -19,6 +21,10 @@ def counter():
         if status:
             raise RuntimeError(f"NVML call failed with status {status}")
     check(lib.nvmlInit_v2())
+    count = C.c_uint()
+    check(lib.nvmlDeviceGetCount_v2(C.byref(count)))
+    if count.value != 1:
+        raise RuntimeError("Exactly one NVML-visible GPU is required for index-based energy reads")
     handle = C.c_void_p()
     check(lib.nvmlDeviceGetHandleByIndex_v2(0, C.byref(handle)))
     def read():
@@ -32,15 +38,36 @@ def counter():
 
 @torch.inference_mode()
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model", default=MODEL)
+    parser.add_argument("--revision", default=None, help="model commit SHA")
+    parser.add_argument("--prompt-tokens", type=int, default=128)
+    parser.add_argument("--output-tokens", type=int, default=OUTPUT)
+    parser.add_argument("--batches", nargs="+", type=int, default=[1, 8])
+    parser.add_argument("--repeats", type=int, default=2)
+    parser.add_argument("--idle-seconds", type=int, default=5)
+    parser.add_argument("--output", type=Path, help="new raw JSON evidence file")
+    args = parser.parse_args()
+    revision = args.revision or (REVISION if args.model == MODEL else None)
+    if not revision or len(revision) != 40 or any(c not in "0123456789abcdef" for c in revision):
+        parser.error("supply a pinned model revision")
+    if min(args.batches + [args.prompt_tokens, args.repeats, args.idle_seconds]) < 1 or args.output_tokens < 2:
+        parser.error("counts must be positive with at least two output tokens")
+    if len(set(args.batches)) != len(args.batches):
+        parser.error("batch sizes must be distinct")
+    if args.output and args.output.exists():
+        parser.error("output path already exists")
     if torch.cuda.device_count() != 1:
         raise ValueError("One exclusively allocated GPU is required")
     torch.manual_seed(0)
     read = counter()
-    tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=REVISION)
-    model = AutoModelForCausalLM.from_pretrained(MODEL, revision=REVISION,
+    tokenizer = AutoTokenizer.from_pretrained(args.model, revision=revision)
+    model = AutoModelForCausalLM.from_pretrained(args.model, revision=revision,
                                                  torch_dtype=torch.float16).cuda().eval()
-    prompt = tokenizer(PROMPT * 12, return_tensors="pt").input_ids[:, :128].cuda()
-    assert prompt.shape == (1, 128)
+    n = args.prompt_tokens
+    repeats = 1 + n // max(1, len(tokenizer(PROMPT).input_ids))
+    prompt = tokenizer(PROMPT * (repeats + 1), return_tensors="pt").input_ids[:, :n].cuda()
+    assert prompt.shape == (1, n)
     def run(batch, length):
         inputs = prompt.repeat(batch, 1)
         tokens = []
@@ -57,15 +84,24 @@ def main():
         ids = torch.cat(tokens, dim=1).cpu()
         assert ids.shape == (batch, length) and torch.equal(ids, ids[:1].expand_as(ids))
         return dict(batch=batch, start=start, first=first, end=end, ids=ids[0].tolist())
-    for batch in (1, 8):
+    for batch in args.batches:
         run(batch, 16)
     start = read()
-    time.sleep(5)
+    time.sleep(args.idle_seconds)
     idle = [start, read()]
-    rows = [run(b, OUTPUT) for b in (1, 8, 8, 1)]
-    result = dict(model=MODEL, revision=REVISION, gpu=torch.cuda.get_device_name(0),
+    rows = []
+    for repeat in range(args.repeats):
+        order = args.batches if repeat % 2 == 0 else reversed(args.batches)
+        for batch in order:
+            rows.append(dict(run(batch, args.output_tokens), repeat=repeat + 1))
+    result = dict(model=args.model, revision=revision,
+                  protocol=dict(prompt_tokens=n, output_tokens=args.output_tokens, batches=args.batches, repeats=args.repeats, idle_seconds=args.idle_seconds), gpu=torch.cuda.get_device_name(0),
                   torch=torch.__version__, cuda=torch.version.cuda, transformers=transformers.__version__,
                   prompt_ids=prompt[0].tolist(), dtype="float16", idle=idle, runs=rows)
+    if args.output:
+        with args.output.open("x") as stream:
+            json.dump(result, stream, separators=(",", ":"))
+        return
     print("TOKEN_EVIDENCE " + json.dumps(result, separators=(",", ":")), flush=True)
 
 
