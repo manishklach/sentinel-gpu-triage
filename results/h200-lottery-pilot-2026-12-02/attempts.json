@@ -1,0 +1,26 @@
+[
+  {
+    "pod_id": "d8rc86ajm71iq8",
+    "data_center": "US-NC-1",
+    "created_at": "2026-12-02T18:14:29.418Z",
+    "hourly_usd": 5.29,
+    "image_digest": "sha256:ab2addc2916ffc72989288bd5048933c69ba6531f1d679c25afbd9eadc5a5fd5",
+    "requested_gpu": "NVIDIA H200",
+    "provisioning_check": "Matched on-device H200 name; physical UUID digests compared before start",
+    "workload_revision": "3fc867386fb309a850dd936f3a3d9b3ed0f27e94",
+    "termination": "Delete returned 204; subsequent get-pod returned 404",
+    "outcome": "No recovered bundle"
+  },
+  {
+    "pod_id": "fa6foz5s0p7wao",
+    "data_center": "US-GA-2",
+    "created_at": "2026-12-02T18:14:30.69Z",
+    "hourly_usd": 5.29,
+    "image_digest": "sha256:ab2addc2916ffc72989288bd5048933c69ba6531f1d679c25afbd9eadc5a5fd5",
+    "requested_gpu": "NVIDIA H200",
+    "provisioning_check": "Matched on-device H200 name; physical UUID digests compared before start",
+    "workload_revision": "3fc867386fb309a850dd936f3a3d9b3ed0f27e94",
+    "termination": "Delete returned 204; subsequent get-pod returned 404",
+    "outcome": "No recovered bundle"
+  }
+]
