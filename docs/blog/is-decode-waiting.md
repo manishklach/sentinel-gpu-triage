@@ -30,3 +30,22 @@ A separate profiler pass records a single decode step per mode. Its gap metric s
 The eager trace contains 869 runtime kernel launches and 194 driver kernel launches. Replay shows one host graph launch. Comparing device kernel names and counts leaves just one extra instance, named `memcpy32_post`, in the replay trace. All eight untraced windows produced identical output token IDs. Across four windows per mode, throughput ranged from 92.57 to 93.49 tokens/s for eager and 363.28 to 366.62 tokens/s for replay.
 
 For this workload, changing submission improved untraced decode throughput by **3.93×** and reduced gross decode energy per token by **67.3%**. The summed gaps fell by 97.4% in the two profiled steps. The eager trace's 21.05 ms kernel span alone exceeded its untraced 10.91 ms p95 inter-token latency. Instrumentation changes the timing enough that subtracting these traced gaps from a production latency budget would overstate the savings. The evidence supports graph replay on this fixed-shape, batch-one workload. Larger models, variable shapes and concurrent serving need their own measurements. [Raw traces, counters and replay command](../../results/h200-graph-decode-2026-12-02/README.md)
+
+## Does the speedup survive at 7B?
+
+Yes, with a smaller gain. A fresh Runpod H200 in US-NC-1 ran both models on the same physical device with the same 128-token prompt, batch size, FP16 stack and eager/static-cache implementation. Graph replay saved **7.82 ms per decoded token on 0.5B** and **5.87 ms on 7B**, using pooled elapsed time divided by emitted tokens. Each model produced identical token IDs under eager and replay across all eight windows.
+
+![Eager versus CUDA Graph replay across Qwen model sizes on one H200](h200-graph-model-size.png)
+
+| Measurement, eager → replay | Qwen2.5-0.5B | Qwen2.5-7B |
+|---|---:|---:|
+| Untraced throughput (tokens/s) | 94.83 → 367.30 | 78.75 → 146.43 |
+| Untraced mean elapsed time (ms/token) | 10.55 → 2.72 | 12.70 → 6.83 |
+| Untraced p95 inter-token interval (ms) | 10.57 → 2.68 | 13.00 → 6.79 |
+| Gross GPU energy (J/token) | 1.4083 → 0.4633 | 3.1998 → 2.6073 |
+| Device kernels in one traced step | 1,063 → 1,064 | 1,347 → 1,348 |
+| Summed gaps between kernels in that step (ms) | 18.341 → 0.473 | 18.318 → 0.590 |
+
+Both eager traces showed about 18.3 ms between kernels. Replay compressed that time to under 0.6 ms for both models. What remained inside the traced kernel spans differed: on replay, recorded kernels covered about 2.36 ms for 0.5B and 6.37 ms for 7B (span minus gaps). More device work remained per 7B step even with closely spaced launches. The untraced throughput gain was **3.87× versus 1.86×**, and gross decode energy per token fell **67.1% versus 18.5%**.
+
+These are single-placement, batch-one measurements. The profiled gap totals exceed the untraced time saved because the traces instrument separate steps. The experiment did not measure DRAM bandwidth or isolate which operators account for the larger model's remaining kernel time. [Paired evidence and replay instructions](../../results/h200-graph-model-size-2026-12-02/README.md)

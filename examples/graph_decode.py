@@ -1,4 +1,6 @@
 """Paired batch-one eager and captured decode on a single H200."""
+import argparse
+import hashlib
 import gzip
 import json
 import os
@@ -17,14 +19,14 @@ STEPS = 128
 
 
 @torch.inference_mode()
-def main(dest):
+def main(dest, model_id=MODEL, revision=REVISION):
     dest.mkdir()
     gpu = torch.cuda.get_device_name()
     assert torch.cuda.device_count() == 1 and gpu == "NVIDIA H200"
     read = counter()
-    tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=REVISION)
+    tokenizer = AutoTokenizer.from_pretrained(model_id, revision=revision)
     prompt = tokenizer(PROMPT * 20, return_tensors="pt").input_ids[:, :N].cuda()
-    model = AutoModelForCausalLM.from_pretrained(MODEL, revision=REVISION,
+    model = AutoModelForCausalLM.from_pretrained(model_id, revision=revision,
         torch_dtype=torch.float16, attn_implementation="sdpa").cuda().eval()
     cache = StaticCache(model.config, batch_size=1, max_cache_len=N+STEPS,
                         device="cuda", dtype=torch.float16)
@@ -73,7 +75,8 @@ def main(dest):
         end = read()
         rows.append(dict(mode=mode, start=start, end=end, ids=history.tolist(),
                          step_ms=[a.elapsed_time(b) for a,b in zip(events, events[1:])]))
-    data = dict(gpu=gpu, pod=os.environ["RUNPOD_POD_ID"], model=MODEL, revision=REVISION,
+    data = dict(gpu=gpu, pod=os.environ["RUNPOD_POD_ID"], model=model_id, revision=revision,
+                device_hash=hashlib.sha256(str(torch.cuda.get_device_properties(0).uuid).encode()).hexdigest(),
                 torch=str(torch.__version__), cuda=torch.version.cuda, prompt=prompt.tolist(), rows=rows)
     (dest/"runs.json").write_text(json.dumps(data))
     # Prime Kineto/CUPTI before collecting either measured activity trace.
@@ -96,4 +99,10 @@ def main(dest):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--size", choices=["0.5B", "7B"], default="0.5B")
+    args = parser.parse_args()
+    models = {"0.5B": (MODEL, REVISION),
+              "7B": ("Qwen/Qwen2.5-7B", "d149729398750b98c0af14eb82c78cfe92750796")}
+    main(args.output, *models[args.size])
