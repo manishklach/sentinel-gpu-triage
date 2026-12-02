@@ -82,3 +82,9 @@ python docs/blog/plot_graph_batches.py
 ~~~
 
 Each execution mode generated 512 output tokens at batch 1 and 4,096 at batch 8 across four untraced windows. For the 7B model, replay reduced elapsed time per aggregate output token from 12.986 to 6.852 ms at batch 1 and from 1.624 to 1.025 ms at batch 8. For 0.5B the corresponding pairs were 10.755 to 2.737 ms and 1.375 to 0.385 ms. Per-sequence p95 counts each inter-token interval once per batch step. The profiler contributes a separate single-step timeline per mode. [Throughput and energy figure](blog/h200-batch-energy.png) · [Gaps and latency figure](blog/h200-batch-latency.png) · [Verified packets and results](../results/h200-graph-batches-2026-12-02/README.md)
+
+## Replaying SM and HBM activity
+
+Run `python results/verify_decode_activity.py results/h200-decode-activity-2026-12-02` from the repository root, then `python docs/blog/plot_decode_activity.py` to generate the figure. Each model/batch folder contains token IDs, window boundaries, raw GPM values and statuses in `runs.json`, plus the eager and replay timelines. The verifier checks the inventories, shared device and within-configuration token equivalence before pooling the percentages by window duration.
+
+Metric 2 is the percentage of SMs busy. Metric 10 is DRAM bandwidth utilization relative to theoretical peak. To replay the published GB/s estimates, multiply the unrounded metric 10 percentage by 48. The direct byte counters were permission-restricted. GPU-wide utilization samples and memory-active time have different units and are excluded from this conversion. [Figure and interpretation](blog/is-decode-waiting.md#what-fills-the-gaps-on-h200) · [Verified bundles, permission probe and copy cross-check](../results/h200-decode-activity-2026-12-02/README.md)

@@ -63,3 +63,17 @@ The distinction between throughput and a user's latency is sharpest on 0.5B. At 
 For batch 8 the profiled gap total fell from 19.249 to 0.490 ms on 0.5B and from 20.734 to 0.618 ms on 7B. The device kernel counts were essentially unchanged by replay: 1,063 to 1,064 and 1,347 to 1,348 respectively, at either batch size. Much of the device work still runs after submission gaps shrink. The four untraced windows per mode show the practical difference: gross energy fell from 0.1827 to 0.0700 J/token on 0.5B and from 0.4199 to 0.3404 on 7B. Profiled gap totals include instrumentation effects and cannot be subtracted from an untraced latency measurement.
 
 One allocation ran 0.5B before 7B and batch 8 before batch 1 for each model. The speedups describe this fixed prompt and decode shape. [Verified batch-1 bundles](../../results/h200-graph-batches-2026-12-02/batch-1/) · [Verified batch-8 bundles](../../results/h200-graph-batches-2026-12-02/batch-8/) · [Full table and protocol](../../results/h200-graph-batches-2026-12-02/README.md)
+
+## What fills the gaps on H200?
+
+On a fresh H200, 7B graph replay kept 52.47% of streaming multiprocessors busy at batch 8, up from 32.78% in eager mode. Its measured share of theoretical HBM bandwidth rose from 23.63% to 37.62%. The separately traced step had 0.599 ms of gaps between kernels during replay and 17.507 ms during eager execution. Each utilization bar below pools four synchronized decode windows, weighted by duration.
+
+![Eager and graph replay SM activity, HBM bandwidth utilization and between-kernel gaps for Qwen2.5-0.5B and 7B at batches 1 and 8](h200-decode-activity.png)
+
+The two utilization measures tell different stories. For 7B graph replay, going from batch 1 to batch 8 increased SM activity from 41.50% to 52.47% while measured bandwidth utilization fell from 41.48% to 37.62%. Both traced steps had roughly 0.60 ms of gaps. A short gap total tells us kernels followed each other closely; it cannot identify which resource limited a kernel. For the smaller model, replay also closed the gaps, yet HBM utilization stayed below 7% at both batch sizes. [Batch-1 evidence](../../results/h200-decode-activity-2026-12-02/batch-1/) · [Batch-8 evidence](../../results/h200-decode-activity-2026-12-02/batch-8/)
+
+### From a percentage to GB/s
+
+NVIDIA GPM reports bandwidth as a percentage of theoretical peak. For 7B batch-8 replay, multiplying 37.62% by the H200 SXM rating of 4,800 decimal GB/s gives approximately **1,806 GB/s**. The driver denied access to the direct HBM read/write byte counters. The scaled estimate therefore assumes the same peak denominator and combines both directions. [Counter definitions and device specification](../../results/h200-decode-activity-2026-12-02/README.md#what-the-counters-measure)
+
+We checked that assumption with two runs of 8,192 copies of a 256 MiB device buffer. Counting one read and one write per copy gave about 4,204 GB/s in both runs. The GPM-scaled estimates were 3,663 and 4,174 GB/s, respectively 12.9% and 0.7% below the payload rates. Those two differences describe this copy check alone. They do not give an error bound for inference. [Raw copy observations](../../results/h200-decode-activity-2026-12-02/calibration.json)

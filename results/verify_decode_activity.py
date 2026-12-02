@@ -30,6 +30,18 @@ def main(root):
         assert hashlib.sha256((root/filename).read_bytes()).hexdigest() == digest
     print("| Model | Batch | Mode | SM busy % | DRAM BW % | Estimated GB/s | Traced gaps ms/step |")
     print("|---|---:|---|---:|---:|---:|---:|")
+    for model, batch, mode, sm, bw, gaps in measurements(root):
+        print(f"| {model} | {batch} | {mode} | {sm:.2f} | {bw:.2f} | "
+              f"{bw*PEAK_GB_S/100:.1f} | {gaps:.3f} |")
+    calibration = json.loads((root/"calibration.json").read_bytes())
+    for row in calibration["rows"]:
+        _, sm, bw = percentages(row)
+        demand = 2*row["copies"]*calibration["bytes_per_copy"]/row["elapsed_ns"]
+        print(f"Copy count {row['copies']}, payload read+write {demand:.1f} GB/s, "
+              f"GPM {bw:.2f}% ({bw*PEAK_GB_S/100:.1f} GB/s estimated), SM {sm:.2f}%")
+
+
+def measurements(root):
     for model in ("0.5B","7B"):
         for batch in (1,8):
             folder = root/f"batch-{batch}"/model
@@ -40,14 +52,7 @@ def main(root):
                 total = sum(t for t,_,_ in windows)
                 sm = sum(t*s for t,s,_ in windows)/total
                 bw = sum(t*b for t,_,b in windows)/total
-                print(f"| {model} | {batch} | {mode} | {sm:.2f} | {bw:.2f} | "
-                      f"{bw*PEAK_GB_S/100:.1f} | {stats['between_kernel_gaps_us']/1000:.3f} |")
-    calibration = json.loads((root/"calibration.json").read_bytes())
-    for row in calibration["rows"]:
-        _, sm, bw = percentages(row)
-        demand = 2*row["copies"]*calibration["bytes_per_copy"]/row["elapsed_ns"]
-        print(f"Copy count {row['copies']}, payload read+write {demand:.1f} GB/s, "
-              f"GPM {bw:.2f}% ({bw*PEAK_GB_S/100:.1f} GB/s estimated), SM {sm:.2f}%")
+                yield model, batch, mode, sm, bw, stats["between_kernel_gaps_us"]/1000
 
 
 if __name__ == "__main__":
