@@ -118,6 +118,8 @@ A separate H100 SXM energy trial measured 0.649 gross J/GB at 741.91 GB/s pooled
 
 ### GPU energy per generated token
 
+At batch 8, H200 delivered 694 output tokens/s at 0.211 J/token and B300 delivered 779 at 0.332 J/token on Qwen2.5-0.5B FP16. Each figure pools four full requests on one placement. [Read the illustrated comparison](docs/blog/what-did-one-token-cost.md) · [Replay the counter measurements](docs/blog/replaying-a-token.md)
+
 A single A100 SXM measured 1.712 gross J/output token at batch 1 and 0.232 at batch 8 on Qwen2.5-0.5B FP16. [Inference measurements, power and token-count definitions](results/a100-token-energy-2026-12-02/README.md)
 
 The longer Runpod protocol collects four repetitions per batch size at 512 output tokens per sequence. [Measurements and raw evidence](results/h200-b300-token-energy-2026-12-02/README.md)

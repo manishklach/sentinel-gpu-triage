@@ -205,3 +205,7 @@ python3 results/audit.py
 ```
 
 The first packet lets you inspect a large slowdown under a constant enforced limit. The second shows exactly which measurement prevented attribution. The audit rebuilds the phase summaries from raw samples and checks the archived answers and diagnoses. All three steps work without renting a GPU.
+
+## Inference energy field notes
+
+A longer inference trial measured gross energy per output token across two batch sizes on H200 and B300. The companion articles cover the hardware results and the counter replay. [What did one generated token cost?](what-did-one-token-cost.md) · [From a millijoule counter to a reproducible token measurement](replaying-a-token.md)
