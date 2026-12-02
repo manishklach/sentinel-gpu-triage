@@ -116,6 +116,10 @@ A native C peer-copy workload records the total-energy counter on both GPUs at e
 
 A separate H100 SXM energy trial measured 0.649 gross J/GB at 741.91 GB/s pooled across two simultaneous phases. The earlier 739.09 GB/s figure comes from a single simultaneous window in the NVLink trial. The energy trial’s pooled one-way result was 1.044 J/GB. [H100 and A100 energy comparison](results/dual-h100-energy-2026-12-01/README.md)
 
+### GPU energy per generated token
+
+A single A100 SXM measured 1.712 gross J/output token at batch 1 and 0.232 at batch 8 on Qwen2.5-0.5B FP16. [Inference measurements, power and token-count definitions](results/a100-token-energy-2026-12-02/README.md)
+
 ## Implementation
 
 ### Monitor a Linux workload
