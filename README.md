@@ -1,5 +1,7 @@
 # SENTINEL
 
+On one H200, CUDA Graph replay raised batch-one decode throughput from 92.93 to 365.63 tokens/s while reducing gross decode energy from 1.5034 to 0.4922 J/token. [Technical blog and paired traces](docs/blog/is-decode-waiting.md)
+
 [GPU Lottery registry](docs/registry/README.md) · Sortable allocation cards, raw measurements, exclusions and downloadable JSON.
 
 Two distinct H200s ran the same frozen protocol. At batch 8 over repeats 2–8, US-NC-1 delivered 688.10 tokens/s at 0.2083 J/token and US-GA-2 delivered 728.21 tokens/s at 0.2110 J/token. Both native known-answer checks passed. [Technical blog and graphs](docs/blog/two-h200s.md) · [Comparison and evidence](results/h200-lottery-pilot-2026-12-02/comparison.md)
