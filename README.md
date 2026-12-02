@@ -118,6 +118,8 @@ A separate H100 SXM energy trial measured 0.649 gross J/GB at 741.91 GB/s pooled
 
 ### GPU energy per generated token
 
+The matched-stack follow-up ran eight repeats per batch on H200 and B300 SXM6 AC using PyTorch 2.9.1 and CUDA 13.0. At batch 8 the pooled full-request figures were 0.2520 and 0.2925 J/token respectively. The first H200 repeat at both batch sizes was substantially slower. [Repeat ranges, idle watts, latency and raw evidence](results/matched-token-energy-2026-12-02/README.md)
+
 At batch 8, H200 delivered 694 output tokens/s at 0.211 J/token and B300 SXM6 AC delivered 779 at 0.332 J/token on Qwen2.5-0.5B FP16. Each figure pools four full requests on one placement. H200 ran PyTorch 2.4.1 / CUDA 12.4 and B300 SXM6 AC ran PyTorch 2.9.1 / CUDA 13.0. The GEMM and NVLink trials used B300 SXM6 PC. At batch 1 the AC placement drew 231.43 W at loaded idle and 244.40 W during inference. Its four full requests ranged from 2.4875 to 2.8440 J/token. [Read the illustrated comparison](docs/blog/what-did-one-token-cost.md) · [Replay the counter measurements](docs/blog/replaying-a-token.md)
 
 A single A100 SXM measured 1.712 gross J/output token at batch 1 and 0.232 at batch 8 on Qwen2.5-0.5B FP16. [Inference measurements, power and token-count definitions](results/a100-token-energy-2026-12-02/README.md)
