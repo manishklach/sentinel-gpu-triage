@@ -19,3 +19,7 @@ From the repository root, run `python results/summarize_token_energy.py PATH/evi
 The first H200 repeat at each batch size was unusually expensive despite the benchmark warm-up (5.086 and 0.629 J/token). Across repeats 2–8 the corresponding ranges were 1.448–1.482 and 0.196–0.200 J/token. The primary results include all eight repeats. The packet establishes the timing variation, but its cause remains unresolved.
 
 Runpod initially accepted an AC request and provisioned a device reporting SXM6 PC. Identity verification rejected that attempt. The successful US-WA-2 retry checked the device name before inference. All three trial pods were terminated and verified absent. Estimated GPU compute across the three allocations was about $1.90 at the quoted hourly rates.
+
+## Retrospective allocation cards
+
+[H200 card](h200/card.md) · [B300 SXM6 AC card](b300-ac/card.md). Both show repeat 1, repeats 2–8 and all eight side by side for each batch. Rebuild from the repository root with `python results/build_allocation_cards.py`, then run `python results/verify_allocation_cards.py`. The second script independently computes the metrics from the raw packets using SQLite aggregates and window functions and checks both published formats.

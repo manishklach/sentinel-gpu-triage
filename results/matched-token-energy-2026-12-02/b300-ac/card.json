@@ -1,0 +1,88 @@
+{
+  "retrospective": true,
+  "gpu": "NVIDIA B300 SXM6 AC",
+  "placement": {
+    "pod_id": "s0wtd3eyfcda3g",
+    "data_center_id": "US-WA-2",
+    "region": "NORTH_AMERICA",
+    "created_at": "2026-12-02T12:46:11.438Z",
+    "gpu_type": "NVIDIA B300 SXM6 AC",
+    "evidence_sha256": "ceb64ff1af3f4b11d268c5e49649379823546bd263bdf7b0528f5d17f6cca24e",
+    "source": "Runpod pod and data-center API"
+  },
+  "model": "Qwen/Qwen2.5-0.5B",
+  "model_revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+  "idle_W": 188.60955297903718,
+  "batches": {
+    "1": {
+      "Repeat 1": {
+        "request_j_token": 2.51926171875,
+        "repeat_min": 2.51926171875,
+        "repeat_max": 2.51926171875,
+        "tokens_s": 78.78995793437078,
+        "mean_w": 198.49252484598313,
+        "ttft_ms": 17.47665,
+        "itl_p50_ms": 10.688063621520996,
+        "itl_p95_ms": 12.341792106628418,
+        "itl_max_ms": 845.8163452148438
+      },
+      "Repeats 2–8": {
+        "request_j_token": 2.218386439732143,
+        "repeat_min": 2.15952734375,
+        "repeat_max": 2.273603515625,
+        "tokens_s": 90.8929783418987,
+        "mean_w": 201.63575062053542,
+        "ttft_ms": 15.608910571428572,
+        "itl_p50_ms": 10.738719940185547,
+        "itl_p95_ms": 12.171711921691895,
+        "itl_max_ms": 31.15135955810547
+      },
+      "All 8": {
+        "request_j_token": 2.2559958496093753,
+        "repeat_min": 2.15952734375,
+        "repeat_max": 2.51926171875,
+        "tokens_s": 89.18058617491506,
+        "mean_w": 201.19103227633963,
+        "ttft_ms": 15.842378,
+        "itl_p50_ms": 10.733983993530273,
+        "itl_p95_ms": 12.183487892150879,
+        "itl_max_ms": 845.8163452148438
+      }
+    },
+    "8": {
+      "Repeat 1": {
+        "request_j_token": 0.295324951171875,
+        "repeat_min": 0.295324951171875,
+        "repeat_max": 0.295324951171875,
+        "tokens_s": 721.6272441221648,
+        "mean_w": 213.11453063467306,
+        "ttft_ms": 15.144011,
+        "itl_p50_ms": 10.781375885009766,
+        "itl_p95_ms": 12.234335899353027,
+        "itl_max_ms": 31.071199417114258
+      },
+      "Repeats 2–8": {
+        "request_j_token": 0.2920558733258929,
+        "repeat_min": 0.28608447265625,
+        "repeat_max": 0.296972412109375,
+        "tokens_s": 728.6167187871599,
+        "mean_w": 212.7967921252305,
+        "ttft_ms": 15.046593142857143,
+        "itl_p50_ms": 10.771391868591309,
+        "itl_p95_ms": 12.125663757324219,
+        "itl_max_ms": 30.167776107788086
+      },
+      "All 8": {
+        "request_j_token": 0.29246450805664065,
+        "repeat_min": 0.28608447265625,
+        "repeat_max": 0.296972412109375,
+        "tokens_s": 727.7356389338538,
+        "mean_w": 212.83684563607463,
+        "ttft_ms": 15.058770375,
+        "itl_p50_ms": 10.772576332092285,
+        "itl_p95_ms": 12.12889575958252,
+        "itl_max_ms": 31.071199417114258
+      }
+    }
+  }
+}
