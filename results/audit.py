@@ -6,6 +6,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+from results.packet_inventory import packet_paths
 from experiment import summarize
 from sentinel import check_answers, replay
 
@@ -38,13 +39,13 @@ def audit(packet):
 
 
 def main():
-    files = sorted((ROOT / "results").glob("*.json"))
+    files = packet_paths()
     failures = 0
     for path in files:
         try:
             audit(json.loads(path.read_text(encoding="utf-8")))
-        except (KeyError, TypeError, ValueError, RuntimeError) as exc:
-            print(f"{path.name}: {exc}", file=sys.stderr)
+        except (OSError, KeyError, TypeError, ValueError, RuntimeError) as exc:
+            print(f"{path.relative_to(ROOT)}: {exc}", file=sys.stderr)
             failures += 1
     print(f"Audited {len(files)} packets; {failures} failed")
     return int(failures > 0 or not files)

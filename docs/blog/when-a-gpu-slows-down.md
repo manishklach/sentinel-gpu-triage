@@ -27,6 +27,8 @@ flowchart LR
     G --> H["Finding + raw evidence"]
 ```
 
+At a baseline power-cap time fraction of 0.9975, the fraction can rise by at most 0.0025 before reaching its physical ceiling. At 1.0 it cannot rise at all. A strict increase gate could therefore miss a real slowdown on an already power-limited GPU. A labeled intervention is needed to measure that failure mode.
+
 The decision rule has six gates. Middle-phase throughput must drop at least 5%. The enforced limit and mean SM clock must both fall. The fraction of time power-capped must rise. The final enforced limit must equal the baseline limit, and throughput must recover to within ±5%. These thresholds are engineering choices for a controlled experiment. They have yet to be calibrated against labeled production incidents. [Exact comparisons in C](../../native/triage.c).
 
 ## The counter that claimed 19.594 seconds in 19.529 seconds
@@ -173,7 +175,7 @@ The B200 forward simultaneous loop issued 115,869 copies, or 7,593,590,784 KiB. 
 
 ## H100 SXM under simultaneous load
 
-Two H100 SXM GPUs connected by 18 NVLinks each sustained essentially the same send rate with the peer sending as they did in isolation. The two copy loops overlapped for 12.000115 seconds. Their combined payload divided by the common wall-clock span yielded **739.09 GB/s**, 3.8% above the measured H200 aggregate.
+Two H100 SXM GPUs connected by 18 NVLinks each sustained essentially the same send rate with the peer sending as they did in isolation. The two copy loops overlapped for 12.000115 seconds. Their combined payload divided by the common wall-clock span yielded **739.09 GB/s**, 3.8% above the measured H200 aggregate. A subsequent energy experiment on a separate H100 placement pooled two simultaneous windows and measured **741.91 GB/s**. [Separate energy trial](../../results/dual-h100-energy-2026-12-01/README.md)
 
 | GPU pair | One-way 0→1 / 1→0 (GB/s) | Simultaneous 0→1 / 1→0 (GB/s) | Aggregate simultaneous (GB/s) |
 |---|---:|---:|---:|

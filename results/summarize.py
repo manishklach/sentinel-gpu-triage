@@ -1,14 +1,18 @@
 """Regenerate RESULTS.md from captured JSON packets in this directory."""
 import json
+import sys
 from pathlib import Path
 from statistics import median
 from collections import defaultdict
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from results.packet_inventory import packet_paths
 
+packets = packet_paths()
 root = Path(__file__).resolve().parent
 lines = [
     "# Live GPU trials", "",
-    "Each JSON link contains one captured hardware run. Device UUIDs are omitted.",
+    f"This index covers {len(packets)} power-cap and control packets. Each link contains one captured hardware run. Device UUIDs are omitted.",
     "Control runs keep the configured limit unchanged. Their throughput is reported in synchronized 4096-square FP16 GEMMs per second.",
     "Repeated controls on one allocation measure within-device variability.", "",
     "| Packet | Canary | Outcome | Baseline GEMMs/s | Slowdown |",
@@ -16,7 +20,9 @@ lines = [
 ]
 controls = defaultdict(list)
 paced = defaultdict(list)
-for path in sorted(root.glob("*.json")):
+for path in packets:
+    relative = path.relative_to(root)
+    label = path.stem if relative.parent == Path(".") else f"{path.parent.name.upper()} {path.stem}"
     r = json.loads(path.read_text())
     phase = r.get("phase") or r.get("phases", {}).get("baseline", {})
     speed = phase.get("throughput")
@@ -29,7 +35,7 @@ for path in sorted(root.glob("*.json")):
     if r.get("kind") == "software-paced negative control" and loss is not None:
         paced[model].append(r["diagnosis"])
     loss_text = f"{loss:.2f}%" if loss is not None else "—"
-    lines.append(f"| [{path.stem}]({path.name}) | {r['canary']['status']} | {outcome} | {value} | {loss_text} |")
+    lines.append(f"| [{label}]({relative.as_posix()}) | {r['canary']['status']} | {outcome} | {value} | {loss_text} |")
 if controls:
     lines.extend(["", "## Unchanged-limit controls", "",
                   "| GPU | Completed | Minimum | Median | Maximum |",

@@ -61,6 +61,10 @@ The operator trial should compare time to diagnosis and choice of action with an
 
 NVIDIA documents the clock-event counter units and power-management readings in the [nvidia-smi reference](https://docs.nvidia.com/deploy/nvidia-smi/index.html).
 
+### Positive hardware validation
+
+On an exclusive Runpod placement with operator-authorized power control, record a warmed unchanged-limit control, a stable baseline, a verified lower enforced limit under load, and a verified restored phase. Keep the GPU, workload, driver and sampling cadence fixed. Record throughput, power draw, configured and enforced limits, SM clocks, raw policy-counter samples, driver timestamps and host monotonic times in every phase. Compare deltas over several window lengths to expose update cadence or stale samples. If the baseline is already near a power-policy fraction of one, report its remaining headroom and evaluate the current strict-increase gate against the verified intervention. Preserve a failed gate alongside the measured slowdown. A denied write supplies no capped interval.
+
 ## Read-only validation
 
 A control run measures one warmed interval with the original power setting. A paced negative control introduces a known host delay after each synchronized GEMM in the middle phase. It runs the same attribution rule on baseline, paced, and restored intervals. A throughput drop with unchanged limits should yield an inconclusive power-cap finding. The results index groups repeated baseline measurements by GPU and records failed attempts. Each measured packet states the workload outcome and canary result.

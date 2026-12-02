@@ -1,6 +1,6 @@
 # Live GPU trials
 
-Each JSON link contains one captured hardware run. Device UUIDs are omitted.
+This index covers 60 power-cap and control packets. Each link contains one captured hardware run. Device UUIDs are omitted.
 Control runs keep the configured limit unchanged. Their throughput is reported in synchronized 4096-square FP16 GEMMs per second.
 Repeated controls on one allocation measure within-device variability.
 
@@ -62,12 +62,18 @@ Repeated controls on one allocation measure within-device variability.
 | [rtx3080ti-111](rtx3080ti-111.json) | pass | inconclusive | 529.03 | 35.84% |
 | [rtx3090-baseline](rtx3090-baseline.json) | pass | Enforced limit changed within a phase | — | — |
 | [rtx3090-first](rtx3090-first.json) | pass | Enforced limit changed within a phase | — | — |
+| [H200 control](h200-b300-2026-12-01/h200/control.json) | pass | Control completed | 5467.71 | — |
+| [H200 intervention](h200-b300-2026-12-01/h200/intervention.json) | pass | Insufficient Permissions | 5474.19 | — |
+| [B300 control](h200-b300-2026-12-01/b300/control.json) | pass | Control completed | 12218.60 | — |
+| [B300 intervention](h200-b300-2026-12-01/b300/intervention.json) | pass | Insufficient Permissions | 12214.44 | — |
 
 ## Unchanged-limit controls
 
 | GPU | Completed | Minimum | Median | Maximum |
 |---|---:|---:|---:|---:|
+| NVIDIA B300 SXM6 PC | 1 | 12218.60 | 12218.60 | 12218.60 |
 | NVIDIA GeForce RTX 3080 Ti | 18 | 528.87 | 528.96 | 532.99 |
+| NVIDIA H200 | 1 | 5467.71 | 5467.71 | 5467.71 |
 | NVIDIA L4 | 4 | 572.32 | 577.77 | 582.62 |
 
 ## Software-paced negative controls

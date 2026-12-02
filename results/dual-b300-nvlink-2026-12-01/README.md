@@ -26,6 +26,8 @@ Each value below is an endpoint's after-minus-before NVLink payload increase sum
 | duplex | H200 | 0 | 0 | 0 | 0 |
 | duplex | B300 | 0 | 0 | 0 | 0 |
 
+Replaying all 18 payload links gives a forward application total of 7,827,376,570,368 bytes and a reverse total of 7,806,438,604,800 bytes in one-way mode. In each direction, sender TX and receiver RX agree with each other and fall exactly 4,096 bytes below the application total. All four simultaneous endpoint differences are zero. Each counter snapshot brackets both directions and setup/validation, with whole-KiB readings per link. The archive cannot determine the cause. A discriminating follow-up would take repeated settled snapshots around each isolated direction and vary the copy count to see whether the offset stays fixed or scales.
+
 The [summary](summary.json) gives the full B300 TX/RX increases, copy counts and measured times. The [public telemetry ZIP](telemetry.zip) contains benchmark and capture sources, both devices' sensor traces, host samples, topology, transfer records and available link logs. Extract and verify with `sha256sum -c SHA256SUMS`. Device UUIDs are redacted in public link logs and raw host diagnostics are retained privately. The full acquisition SHA-256 is `5fe3dcd8d5cd7cef93e1d84d0ef5b2a6b341e1b4201c24650e69ee044e4ed143`. All 120 inventoried files and snapshot manifests were verified locally before deletion.
 
 [H200 evidence](../dual-h200-nvlink-2026-12-01/README.md) · [A100 one-way evidence](../dual-a100-nvlink-2026-12-01/README.md) · [A100 duplex evidence](../dual-a100-duplex-2026-12-01/README.md)
