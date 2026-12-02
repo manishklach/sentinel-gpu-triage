@@ -23,7 +23,7 @@ def generate(folder):
                                      idle_seconds=15, sample_ms=200)
             or evidence["torch"] != "2.9.1+cu130" or evidence["cuda"] != "13.0"
             or evidence["transformers"] != "4.46.3" or evidence["dtype"] != "float16"
-            or evidence["gpu"] != "NVIDIA L40S"):
+            or evidence["gpu"] != place["gpu_type"]):
         raise ValueError("Frozen protocol mismatch")
     gemm = read("gemm.json")
     rejected = gemm.get("error") == "Counter delta outside measurement interval"
@@ -49,7 +49,7 @@ def generate(folder):
                   canaries={name:read(name)["result"]["status"] for name in
                             ("canary-before-gemm.json","canary-before-kv.json","canary-final.json")},
                   kv_cache=replay["kv_cache"], responsiveness=replay["health"],
-                  nvlink=dict(status="not applicable",reason="Single L40S allocation; no peer"),
+                  nvlink=dict(status="not applicable",reason=f"Single {evidence['gpu'].removeprefix('NVIDIA ')} allocation; no peer"),
                   diagnostics=ecc, dcgm_counts=dict(Counter(v["status"] for v in read("dcgm.json").values())),
                   usd_per_million_batch8=rate*1e6/(3600*card["batches"]["8"]["Repeats 2–8"]["tokens_s"]))
     decode_rows = {}
@@ -74,6 +74,12 @@ def generate(folder):
     if (folder/"gemm-attempt-1/gemm.json").exists():
         extra+=["", "The first GEMM attempt and its retry both exceeded the throttle-counter interval bound. The throughput and clock figures above use the retry. Both raw packets retain the rejected counter values. [First attempt](gemm-attempt-1/gemm.json) · [Retry](gemm.json)"]
     extra+=["","KV and responsiveness use a separate 128-output-token trial after GEMM. Raw numerical observations are preserved; host logs and physical identifiers are retained in the private acquisition archive. [Acquisition and public inventories](placement.json)",""]
+    if (folder/"native").is_dir():
+        from verify_native_diagnostics import verify as verify_native
+        card["native_diagnostics"] = verify_native(folder/"native")
+        card["campaign"] = "GPU Lottery pilot"
+        text=text.replace("Dress rehearsal allocation card", "GPU Lottery pilot allocation card")
+        extra.extend(["", "The C diagnostic ran on this allocation after the frozen workloads. [Kernel timings](native/kernel.ndjson) · [Before](native/before.ndjson) · [After](native/after.ndjson) · [Kernel log outcome](native/ring.ndjson)", ""])
     (folder/"card.md").write_text(text+"\n".join(extra),encoding="utf8")
     (folder/"card.json").write_text(json.dumps(card,indent=2,ensure_ascii=False)+"\n",encoding="utf8")
 

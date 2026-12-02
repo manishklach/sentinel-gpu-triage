@@ -25,9 +25,12 @@ def export(raw, public, metadata):
              "kv-health.json","gemm.json","canary-before-gemm.json","canary-before-kv.json","canary-final.json"]
     if (raw/"gemm-attempt-1/gemm.json").exists():
         names.append("gemm-attempt-1/gemm.json")
+    if (raw/"native").is_dir():
+        names.extend("native/"+p.name for p in sorted((raw/"native").iterdir()) if p.name!="SHA256SUMS")
+    alias = metadata.get("gpu_alias", "allocation-gpu-0")
     hashes={}
     for name in names:
-        text=(raw/name).read_text().replace(uuid,"allocation-gpu-0")
+        text=(raw/name).read_text().replace(uuid,alias)
         if name.endswith("gemm.json"):
             obj=json.loads(text)
             for field in ("components","machine_logs"):
@@ -41,6 +44,10 @@ def export(raw, public, metadata):
         (public/name).parent.mkdir(exist_ok=True,parents=True)
         (public/name).write_bytes(data)
         hashes[name]=hashlib.sha256(data).hexdigest()
+    if (public/"native").is_dir():
+        inventory_data="".join(f"{digest}  {Path(name).name}\n" for name,digest in hashes.items() if name.startswith("native/"))
+        (public/"native/SHA256SUMS").write_bytes(inventory_data.encode())
+        hashes["native/SHA256SUMS"]=hashlib.sha256(inventory_data.encode()).hexdigest()
     metadata.update(evidence_sha256=hashes["evidence.json"],public_evidence_sha256=hashes,
                     acquisition_inventory_sha256=hashlib.sha256(inventory.read_bytes()).hexdigest())
     (public/"placement.json").write_text(json.dumps(metadata,indent=2)+"\n",encoding="utf8")

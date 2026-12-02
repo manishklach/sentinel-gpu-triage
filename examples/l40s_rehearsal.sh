@@ -4,7 +4,7 @@ set -euo pipefail
 out=$(realpath -m "${1:?supply a new bundle directory}")
 mkdir "$out"
 nvidia-smi --query-gpu=name,uuid,memory.total,driver_version,power.limit --format=csv > "$out/identity.csv"
-test "$(nvidia-smi --query-gpu=name --format=csv,noheader)" = "NVIDIA L40S"
+test "$(nvidia-smi --query-gpu=name --format=csv,noheader)" = "${SENTINEL_EXPECT_GPU:-NVIDIA L40S}"
 python - <<'PY'
 import torch, transformers
 if (torch.__version__, torch.version.cuda, transformers.__version__) != ("2.9.1+cu130","13.0","4.46.3"):
@@ -35,4 +35,23 @@ if ! counter_rejected; then
     python -c 'import json,sys; from results.audit import audit; audit(json.load(open(sys.argv[1])))' "$out/gemm.json"
 fi
 python results/cache_health.py "$out/kv-health.json" > "$out/kv-replay.json"
+if [[ "${SENTINEL_NATIVE_CHECK:-0}" == 1 ]]; then
+    d="$out/native"
+    mkdir "$d"
+    nvidia-smi --query-gpu=name,uuid,pci.bus_id,driver_version --format=csv > "$d/identity.csv"
+    capture() {
+        local name=$1 code=0
+        shift
+        date -u +%FT%T.%NZ > "$d/$name.start"
+        "$@" > "$d/$name.ndjson" 2> "$d/$name.stderr" || code=$?
+        echo "$code" > "$d/$name.status"
+    }
+    capture before build/nvidia-snapshot
+    capture kernel build/nvidia-kernel-check
+    capture after build/nvidia-snapshot
+    capture ring build/nvidia-kernel-log
+    echo "$RUNPOD_POD_ID" > "$d/pod-id.txt"
+    (cd "$d"; sha256sum * > ../native.sha256; mv ../native.sha256 SHA256SUMS)
+    python results/verify_native_diagnostics.py "$d" > "$out/native-summary.json"
+fi
 (cd "$out"; find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS; sha256sum -c SHA256SUMS)

@@ -26,7 +26,7 @@ def verify_rehearsal(folder):
     check(len(raw["runs"])==16 and [r["batch"] for r in raw["runs"]]==[1,8,8,1]*4, "repeat order")
     check(len(raw["prompt_ids"])==128 and all(len(r["ids"])==512 for r in raw["runs"]), "token lengths")
     check(raw["revision"]=="060db6499f32faf8b98477b0a26969ef7d8b9987" and
-          raw["model"]=="Qwen/Qwen2.5-0.5B" and raw["gpu"]=="NVIDIA L40S","workload identity")
+          raw["model"]=="Qwen/Qwen2.5-0.5B" and raw["gpu"]==card["placement"]["gpu_type"],"workload identity")
     rows=[r for r in raw["runs"] if r["batch"]==8 and r["repeat"]>1]
     seconds=sum(r["end"]["time_ns"]-r["start"]["time_ns"] for r in rows)*1e-9
     cost=card["placement"]["hourly_usd"]*seconds*1e6/(3600*7*512*8)
@@ -76,6 +76,11 @@ def verify_rehearsal(folder):
     check(h["interval_ns"]==dict(healthy=classified["healthy"],failed=classified["failed"],unobserved=duration-obs),"coverage intervals")
     check(math.isclose(h["coverage_pct"],100*obs/duration) and math.isclose(h["observed_availability_pct"],100*classified["healthy"]/obs),"responsiveness")
     check(card["dcgm_counts"]==Counter(v["status"] for v in read("dcgm.json").values()),"DCGM status counts")
+    if (folder/"native").is_dir():
+        from verify_native_diagnostics import verify as verify_native
+        native=verify_native(folder/"native")
+        check(native==card["native_diagnostics"] and native["gpu"]==raw["gpu"] and
+              native["before"]["uuid"]==win["uuid"]==card["placement"]["gpu_alias"],"native diagnostic identity")
     print("MATCH: source inventory, workload, cost, GEMM, four canaries, cache and responsiveness")
 
 
