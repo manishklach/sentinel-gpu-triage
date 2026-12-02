@@ -9,6 +9,8 @@ On the same Runpod H200, CUDA Graph replay saved **7.82 ms per decoded token for
 
 [Technical blog](docs/blog/is-decode-waiting.md#does-the-speedup-survive-at-7b) · [Comparison graphs](docs/blog/h200-graph-model-size.png) · [Verified 0.5B bundle](results/h200-graph-model-size-2026-12-02/0.5B/) · [Verified 7B bundle](results/h200-graph-model-size-2026-12-02/7B/) · [Replay guide](docs/acquisition-and-replay.md#replaying-the-h200-model-size-comparison)
 
+The same-device batch-size follow-up measures eight simultaneous sequences and reports aggregate ms/output token alongside per-sequence p95 latency. [Batch 1 versus batch 8 results and verified packets](results/h200-graph-batches-2026-12-02/README.md)
+
 [GPU Lottery registry](docs/registry/README.md) · Sortable allocation cards, raw measurements, exclusions and downloadable JSON.
 
 Two distinct H200s ran the same frozen protocol. At batch 8 over repeats 2–8, US-NC-1 delivered 688.10 tokens/s at 0.2083 J/token and US-GA-2 delivered 728.21 tokens/s at 0.2110 J/token. Both native known-answer checks passed. [Technical blog and graphs](docs/blog/two-h200s.md) · [Comparison and evidence](results/h200-lottery-pilot-2026-12-02/comparison.md)

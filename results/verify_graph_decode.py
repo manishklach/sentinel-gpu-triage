@@ -20,6 +20,12 @@ def verify(root):
     assert data["gpu"] == "NVIDIA H200" and len(data["prompt"][0]) == 128
     assert [r["mode"] for r in rows] == ["eager","graph","graph","eager"] * 2
     assert all(r["ids"] == rows[0]["ids"] and len(r["ids"]) == 128 for r in rows)
+    batch = data.get("batch", 1)
+    assert batch in (1, 8) and len(data["prompt"]) == batch
+    assert all(ids == data["prompt"][0] for ids in data["prompt"])
+    for step in rows[0]["ids"]:
+        tokens = [step] if batch == 1 else step
+        assert len(tokens) == batch and all(type(t) is int and t >= 0 for t in tokens)
     result = {}
     for mode in ("eager", "graph"):
         runs = [r for r in rows if r["mode"] == mode]
@@ -46,7 +52,8 @@ def verify(root):
                 gaps.append(begin-stop)
             stop = max(stop,end)
         intervals.sort()
-        result[mode] = dict(tokens_s=512/seconds, J_token=joules/512,
+        tokens = sum(len(r["ids"]) for r in runs) * batch
+        result[mode] = dict(tokens_s=tokens/seconds, J_token=joules/tokens,
             itl_p50_ms=intervals[math.ceil(.5*len(intervals))-1],
             itl_p95_ms=intervals[math.ceil(.95*len(intervals))-1],
             kernels=len(kernels), kernel_span_us=stop-kernels[0][0],
