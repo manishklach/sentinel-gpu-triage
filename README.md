@@ -114,6 +114,8 @@ build/nvlink-delta /tmp/h100/duplex/0/before-nvlink-payload-kib.log /tmp/h100/du
 
 A native C peer-copy workload records the total-energy counter on both GPUs at each phase boundary. Two passes on dual A100 SXM4 GPUs measured 0.781–0.785 gross J/GB with simultaneous traffic. [Per-device energy, power cross-check and benchmark](results/dual-a100-energy-2026-12-01/README.md)
 
+The H100 SXM pair measured 0.649 gross J/GB at 741.91 GB/s during simultaneous copies, versus 1.044 J/GB one-way. [H100 and A100 energy comparison](results/dual-h100-energy-2026-12-01/README.md)
+
 ## Implementation
 
 ### Monitor a Linux workload
